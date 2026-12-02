@@ -21,6 +21,23 @@ rvs auth whoami
 
 Device login requires the user to review and approve the browser request. Do not automate that approval. `--duration` accepts 12 hours through 180 days; the server may reduce a requested duration to its current policy.
 
+`rvs auth login` needs no terminal input with the keyring or the file store: it prints the approval URL and code and waits for the browser approval. The user's approval is the consent step; relay the URL and code instead of opening or approving it yourself.
+
+### Session states and stores
+
+`rvs auth status` reports the profile's `Session state`, also as `session_state` with `--json`. A command stopped by its store exits with status 69 and includes `session_state` in `--json` error output.
+
+| State | Meaning | What to do |
+| --- | --- | --- |
+| `ready` | Signed in; the store answers. | Continue. |
+| `signed_out` | No session for the profile. | Ask before running `rvs auth login`. |
+| `store_locked` | The rvs vault or the Linux keyring is locked. | Ask the user to unlock it in their own terminal or desktop session, then retry. Never unlock it yourself. |
+| `store_unreachable` | The store does not answer, for example a sandbox blocks the keyring. | Report the fix `rvs` printed; `rvs auth storage doctor` shows the options. |
+| `store_read_only` | The session cannot be refreshed because its store cannot be written. | Report the fix; the session keeps working until its access token expires. |
+| `token_env` | `RVS_TOKEN` is set, so the profile acts as automation. | Do not mix it with a stored session. |
+
+`rvs` never replaces a locked or unreachable store with another one. Moving a session (`rvs auth storage set keyring|file|vault`) or changing the store for future logins (`--default`) is the user's decision; the file store is obfuscation, not encryption, and the vault blocks agents while it is locked.
+
 Inspect and manage local profiles without exposing credentials:
 
 ```bash
