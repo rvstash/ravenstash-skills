@@ -78,7 +78,7 @@ Disable the plugin with `/plugin disable ravenstash`, or set `artifacts_install_
 - Code that a wrapped command runs, including npm lifecycle scripts and Python source builds during an install, can see the wrapper's short-lived read credential while it runs.
 - Protection is limited to PyPI, npm, and Maven. Other agents can use the skills, but the hook works only in Claude Code.
 
-The hook is local: it makes no network call, reads no credential, and stores or sends no command text. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
+The hook is local: it makes no network call, reads no credential, and stores or sends no command text. The `rvs` commands it sends installs to connect to Ravenstash: `api.ravenstash.com`, hosts ending in `.rvsta.sh`, and, for large downloads, storage hosts ending in `.r2.cloudflarestorage.com`; the skills link to `docs.ravenstash.com`. `plugin.json` lists these hosts under `network.hosts`. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
 
 ## Install the skills in other agents
 

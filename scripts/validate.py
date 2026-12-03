@@ -31,7 +31,7 @@ ROUTING_MODES = ["redirect", "rewrite", "advise", "off"]
 PLUGIN_FIELDS = {
     "name", "displayName", "version", "description", "author", "homepage",
     "repository", "license", "keywords", "documentationUrl", "supportUrl",
-    "privacyPolicyUrl", "termsOfServiceUrl", "experimental", "userConfig",
+    "privacyPolicyUrl", "termsOfServiceUrl", "network", "experimental", "userConfig",
 }
 USER_CONFIG_FIELDS = {
     "type", "title", "description", "required", "default", "options",
@@ -250,6 +250,11 @@ def validate_plugin(release: str | None, errors: list[str]) -> None:
         label = "plugin.json"
         for field in sorted(set(manifest) - PLUGIN_FIELDS):
             errors.append(f"{label}: unexpected field {field}")
+        hosts = (manifest.get("network") or {}).get("hosts")
+        if "network" in manifest and not (
+            isinstance(hosts, list) and hosts and all(isinstance(host, str) and host for host in hosts)
+        ):
+            errors.append(f"{label}: network.hosts must be a non-empty list of host names")
         if manifest.get("name") != "ravenstash":
             errors.append(f"{label}: name must be ravenstash")
         if manifest.get("version") != release:

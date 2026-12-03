@@ -24,6 +24,14 @@
   "supportUrl": "https://github.com/rvstash/ravenstash-skills/issues",
   "privacyPolicyUrl": "https://ravenstash.com/privacy/",
   "termsOfServiceUrl": "https://ravenstash.com/terms/",
+  "network": {
+    "hosts": [
+      "api.ravenstash.com",
+      "*.rvsta.sh",
+      "*.r2.cloudflarestorage.com",
+      "docs.ravenstash.com"
+    ]
+  },
   "experimental": {
     "evals": "evals/claude-code"
   },
@@ -32,7 +40,12 @@
       "type": "string",
       "title": "Artifacts install routing",
       "description": "What the hook does with a PyPI, npm, or Maven install run without rvs: redirect denies it and gives the rvs form to run (default); rewrite turns a simple install into its rvs form and always asks you first; advise only adds a recommendation; off does nothing. The credential guard stays on in every mode.",
-      "options": ["redirect", "rewrite", "advise", "off"],
+      "options": [
+        "redirect",
+        "rewrite",
+        "advise",
+        "off"
+      ],
       "default": "redirect"
     }
   }
