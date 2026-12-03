@@ -12,14 +12,14 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
 - name: Set up Ravenstash CLI
   uses: rvstash/setup-ravenstash@002b67ca6eedba2e4e2bb79993075b14e53cf7fb # v0.1.1
   with:
-    version: "0.17.0"
+    version: "0.18.0"
 ```
 
 On other CI systems, use the portable installer with an exact version:
 
 ```bash
 curl -fsSL https://ravenstash.com/install.sh \
-  | RVS_INSTALL_METHOD=portable RVS_INSTALL_VERSION=0.17.0 bash
+  | RVS_INSTALL_METHOD=portable RVS_INSTALL_VERSION=0.18.0 bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
