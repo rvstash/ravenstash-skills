@@ -10,8 +10,18 @@ This file is the complete operating guide for automated contributors to the Rave
 ## Repository role
 
 - This is the canonical source for portable `SKILL.md` workflows that teach AI agents how to use released Ravenstash products and the `rvs` CLI.
-- It is not the public product documentation, a copy of the CLI command reference, an MCP server, or an authorization layer.
+- The repository root is also a Claude Code marketplace (`.claude-plugin/marketplace.json`) and its single plugin `ravenstash` (`.claude-plugin/plugin.json`, source `./`). The plugin loads `skills/` unchanged and adds `hooks/hooks.json`, which runs `hooks/rvs-hook.sh` for Bash commands and at session start.
+- It is not the public product documentation, a copy of the CLI command reference, an MCP server, or an authorization layer. The hook only reroutes or denies commands; it never approves one, and Ravenstash authorizes every request.
 - Skills live under `skills/<name>/SKILL.md`. Conditional detail belongs in that skill's `references/` directory.
+
+## Claude Code plugin
+
+- One plugin serves every Ravenstash product that works through `rvs`; skills stay per product. A product-specific hook behavior gets its own `userConfig` option named after the product, as `artifacts_install_routing` is for Artifacts.
+- Detection, routing modes, the credential guard, and the session-state report live in `rvs integration claude-code hook`, a compatibility contract with the `rvs` release. `hooks/rvs-hook.sh` stays a thin POSIX `sh` shim: it skips Bash commands without a candidate keyword, passes a successful `rvs` decision through unchanged, and turns a missing or failing `rvs` into one warning and no decision. It must never exit 2, which Claude Code treats as a block, and must never read a credential or call the network.
+- `artifacts_install_routing` takes `redirect` (default), `rewrite`, `advise`, or `off`. The credential guard stays on in every mode. Nothing an agent can put in a command turns the hook off.
+- The plugin `version` equals the skills' `metadata.version`. The minimum `rvs` (`MIN_RVS_VERSION` in the shim) is stated in `plugin.json`, the marketplace entry, and `README.md`; raise all of them together.
+- Hook guidance in skills applies only "when the Ravenstash hook denied or rerouted a command"; everything else stays agent-neutral.
+- Plugin copy uses only the approved product claims and their limits: PyPI, npm, and Maven only; known malware, not every malicious package; protection only for installs the hook can see. Never say the plugin prevents supply-chain attacks.
 
 ## Sources of truth
 
@@ -37,7 +47,7 @@ Do not copy private architecture, internal service routes, environment hosts, cu
 ## Versioning
 
 - Skill releases use independent semantic versioning.
-- Keep `metadata.version` consistent across all files changed for one release.
+- Keep `metadata.version` consistent across all files changed for one release, and set `.claude-plugin/plugin.json` `version` to the same value.
 - State the supported `rvs` compatibility channel in operational skill frontmatter.
 - A CLI command-surface change requires coordinated skill review before the affected release is considered supported.
 
@@ -48,6 +58,9 @@ Run from this repository:
 ```bash
 python3 scripts/validate.py
 git diff --check
+claude plugin validate . --strict
 ```
 
-CI also runs `scripts/check_rvs_commands.py` against the pinned CLI release in `.github/workflows/validate.yml`; keep that version equal to the release named in the skills. Also exercise changed command examples against that binary. Model evals must judge behavior and side effects, not merely wording.
+`scripts/validate.py` also runs the hook shim tests (`tests/test_rvs_hook.py`, with a fake `rvs` on `PATH`), and `shellcheck` and `claude plugin validate . --strict` when they are installed. CI runs the shim tests and `shellcheck`, but not `claude plugin validate`, so run it locally before a plugin change lands.
+
+CI also runs `scripts/check_rvs_commands.py` against the pinned CLI release in `.github/workflows/validate.yml`; keep that version equal to the release named in the skills. Commands and options listed in its `FIRST_RELEASE` table are skipped while the pinned `rvs` is older than their first release and checked again once the pin reaches it; remove an entry after that. Also exercise changed command examples against that binary. Model evals must judge behavior and side effects, not merely wording. `claude plugin eval` cases under `evals/claude-code/` call the model on the runner's account; run them only when asked.
