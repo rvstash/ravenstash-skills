@@ -19,14 +19,14 @@ Install all four. Each workflow skill is self-contained, while `ravenstash` prov
 
 ## Claude Code plugin
 
-AI coding agents run `pip install`, `uv add`, and `npm install` on their own, and they do not remember to put `rvs` in front. The `ravenstash` plugin adds a hook that checks each Bash command Claude Code runs and sends PyPI, npm, and Maven installs through the matching `rvs` wrapper. The install then uses your Ravenstash private mirror or repository, and `rvs` exchanges short-lived credentials for that exact target, so nothing lives in your project files. The plugin also includes the four skills above, so Claude knows how to recover when `rvs` reports a problem.
+AI coding agents run `pip install`, `uv add`, and `npm install` on their own, and they do not remember to put `rvs` in front. The `ravenstash` plugin adds a hook that checks each command Claude Code runs in its Bash tool and sends the PyPI, npm, and Maven installs among them through the matching `rvs` wrapper. The install then uses your Ravenstash private mirror or repository, and `rvs` exchanges short-lived credentials for that exact target, so nothing lives in your project files. The plugin also includes the four skills above, so Claude knows how to recover when `rvs` reports a problem.
 
 A private mirror lets you install from PyPI, npm, and Maven Central through Ravenstash: it scans what it caches, matches it against advisories, withholds known malware, and holds back brand-new releases. A free personal account installs through a protected mirror with `rvs`; [create a free account](https://app.ravenstash.com/register?utm_source=claude-plugin&utm_medium=integration) if you do not have one. Known-malware blocking catches known malware, not every malicious package.
 
 ### Requirements
 
 - `rvs` 0.19.0 or later on `PATH`, signed in with `rvs auth login`. Check with `rvs --version` and `rvs auth status`.
-- Claude Code with plugin support. The hook runs `sh`, so it works on macOS and Linux; Windows with Git for Windows has not been verified.
+- Claude Code 2.1.275 or later. The hook runs `sh`, so it works on macOS and Linux; on Windows it needs Git for Windows with `sh` on `PATH`, which has not been verified.
 
 ### Install
 
@@ -46,7 +46,7 @@ claude plugin update ravenstash@ravenstash
 
 ### Routing modes
 
-The `artifacts_install_routing` option decides what the hook does with a PyPI, npm, or Maven install run without `rvs`. Change it in `/config`, or with `claude plugin configure ravenstash@ravenstash`.
+The `artifacts_install_routing` option decides what the hook does with a PyPI, npm, or Maven install run without `rvs`. Change it with `/plugin`: open the **Installed** tab, select `ravenstash`, and choose **Configure options**.
 
 | Mode | Behavior |
 | --- | --- |
@@ -55,9 +55,9 @@ The `artifacts_install_routing` option decides what the hook does with a PyPI, n
 | `advise` | Never denies or rewrites; adds a recommendation to use the `rvs` form. |
 | `off` | Does nothing with installs. For machines whose native clients already use a Ravenstash mirror. |
 
-The hook never approves a command. The `rvs` form goes through your permission rules as a new command, and a rule such as `Bash(pip install:*)` does not match `rvs pip install`, so add rules for the `rvs` forms you want to allow.
+The hook never approves a command. The `rvs` form goes through your permission rules as a new command, and a rule such as `Bash(pip install *)` does not match `rvs pip install`, so add rules for the `rvs` forms you want to allow.
 
-Tools that `rvs` cannot wrap (`yarn`, `bun`, `poetry`, `pipx`, `gradle`, `./gradlew`, and `./mvnw`, whose pinned Maven `rvs mvn` would not use) only get advice, in every mode. Commands that fetch packages before running code, such as `uv run`, `uvx`, `npx`, and `pnpm dlx`, are routed like installs; their offline forms are left alone.
+Tools that `rvs` cannot wrap (`yarn`, `bun`, `poetry`, `pipx`, `gradle`, `./gradlew`, and `./mvnw`, whose pinned Maven `rvs mvn` would not use) are never blocked: in `redirect`, `rewrite`, and `advise`, Claude is told that the install bypasses Ravenstash; in `off`, nothing happens. Commands that fetch packages before running code, such as `uv run`, `uvx`, `npx`, and `pnpm dlx`, are routed like installs; their offline forms are left alone.
 
 ### Credential guard
 
@@ -65,7 +65,7 @@ In every mode, including `off`, the hook denies commands that would put a Ravens
 
 ### Session state
 
-When a session starts, the hook tells Claude the local `rvs` session state: `ready`, `signed_out`, `store_locked`, `store_unreachable`, `store_read_only`, or `token_env`, or `unknown` when `rvs` is missing or older than 0.19.0. Claude mentions a state other than `ready` once, before the first install. Unlock a locked store in your own terminal; commands run inside Claude Code have no terminal.
+When a session starts, the hook tells Claude the local `rvs` session state: `ready`, `signed_out`, `store_locked`, `store_unreachable`, `store_read_only`, or `token_env`, or `unknown` when `rvs` is missing, older than 0.19.0, or could not tell. Claude mentions a state other than `ready` once, before the first install. Unlock a locked store in your own terminal; commands run inside Claude Code have no terminal.
 
 ### Turn it off
 
@@ -78,7 +78,7 @@ Disable the plugin with `/plugin disable ravenstash`, or set `artifacts_install_
 - Code that a wrapped command runs, including npm lifecycle scripts and Python source builds during an install, can see the wrapper's short-lived read credential while it runs.
 - Protection is limited to PyPI, npm, and Maven. Other agents can use the skills, but the hook works only in Claude Code.
 
-The hook is local: it makes no network call, reads no credential, and stores or sends no command text. Ravenstash still authorizes every request the rerouted command makes. See [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) for permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
+The hook is local: it makes no network call, reads no credential, and stores or sends no command text. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
 
 ## Install the skills in other agents
 

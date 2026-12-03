@@ -19,10 +19,12 @@
 
 MIN_RVS_VERSION=0.19.0
 
-# Install and launcher keywords, then the credential-guard keywords. A command
-# without any of them cannot get a decision from rvs.
+# Install and launcher keywords, then the credential-guard keywords, in lower
+# case: the command is lowercased before the search, as rvs compares tool names
+# without case (`PIP.EXE` on Windows). A command without any of them cannot get
+# a decision from rvs.
 KEYWORDS="pip uv npm npx pnpm pnpx yarn bun poetry pipx mvn gradle build
-rvs RVS_ credentials. NETRC pass secret-tool"
+rvs ravenstash credentials. netrc pass secret-tool security"
 
 warn() {
     printf 'Ravenstash plugin: %s\n' "$1" >&2
@@ -31,7 +33,7 @@ warn() {
 # Print the SessionStart context used when rvs cannot report the session state.
 # The text is fixed, so it needs no JSON escaping.
 session_unknown() {
-    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Ravenstash session state: unknown. %s"}}\n' "$1"
+    printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"Ravenstash CLI session for the selected profile: unknown. %s"}}\n' "$1"
 }
 
 payload=$(cat)
@@ -50,7 +52,7 @@ if [ "$event" = pre_tool_use ]; then
     # it, and the working directory or transcript path that usually comes first
     # cannot then trigger the slow path. Without that key, the whole input is
     # searched, which can only call rvs more often, never less.
-    command_part=${payload#*\"tool_input\":}
+    command_part=$(printf '%s' "${payload#*\"tool_input\":}" | tr '[:upper:]' '[:lower:]')
     found=
     for keyword in $KEYWORDS; do
         case $command_part in

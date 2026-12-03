@@ -11,7 +11,7 @@
     {
       "name": "ravenstash",
       "source": "./",
-      "description": "Sends the PyPI, npm, and Maven installs that Claude Code runs through rvs and adds the Ravenstash Agent Skills. Requires rvs 0.19.0 or later."
+      "description": "Sends the PyPI, npm, and Maven installs that Claude Code runs in its Bash tool through rvs and adds the Ravenstash Agent Skills. Requires rvs 0.19.0 or later."
     }
   ]
 }

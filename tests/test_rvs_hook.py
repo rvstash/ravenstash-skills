@@ -23,7 +23,7 @@ HOOK = ROOT / "hooks" / "rvs-hook.sh"
 SH = os.environ.get("HOOK_TEST_SHELL") or shutil.which("sh") or "/bin/sh"
 # Only these tools are visible to the shim, so a real rvs on the developer's
 # PATH can never leak into a test.
-SHIM_TOOLS = ("cat", "mktemp", "rm")
+SHIM_TOOLS = ("cat", "mktemp", "rm", "tr")
 
 FAKE_RVS = """#!/bin/sh
 printf '%s\\n' "$*" >> "$FAKE_RVS_DIR/calls"
@@ -43,11 +43,16 @@ TYPER_USAGE_ERROR = (
 DENY = (
     '{"hookSpecificOutput":{"hookEventName":"PreToolUse",'
     '"permissionDecision":"deny","permissionDecisionReason":'
-    '"Use `rvs pip install requests` so the install goes through your Ravenstash mirror. \\u2014 caf\\u00e9"}}\n\n'
+    '"Ravenstash: instead of `pip install requests`, run `rvs pip install requests` so '
+    "packages are fetched through the user's Ravenstash mirror or selected repository."
+    '\\nIf rvs then reports a problem (not signed in, a locked credential store, or a '
+    "blocked or held-back package), tell the user. Do not install another way, such as "
+    'another index, a direct URL, or `--index-url`. \\u2014 caf\\u00e9"}}\n\n'
 )
 READY = (
     '{"hookSpecificOutput":{"hookEventName":"SessionStart",'
-    '"additionalContext":"Ravenstash session state: ready."}}\n'
+    '"additionalContext":"Ravenstash CLI session for profile \'default\': ready. '
+    'rvs can use it for installs."}}\n'
 )
 
 
@@ -176,6 +181,11 @@ class HookShimTest(unittest.TestCase):
             'cat "$NETRC"',
             "pass show ravenstash/default",
             "secret-tool lookup service rvs",
+            "security find-generic-password -s rvs -w",
+            "ravenstash art token mint",
+            "printenv RVS_TOKEN",
+            "PIP.EXE install requests",
+            "Npm ci",
         ]
         for command in commands:
             self.run_hook(pre_tool_use(command))
@@ -255,7 +265,7 @@ class HookShimTest(unittest.TestCase):
         self.assertEqual(set(output), {"hookSpecificOutput"})
         specific = output["hookSpecificOutput"]
         self.assertEqual(specific["hookEventName"], "SessionStart")
-        self.assertIn("Ravenstash session state: unknown.", specific["additionalContext"])
+        self.assertIn("Ravenstash CLI session for the selected profile: unknown.", specific["additionalContext"])
         self.assertIn(needle, specific["additionalContext"])
 
     def test_session_start_without_rvs_reports_unknown(self) -> None:

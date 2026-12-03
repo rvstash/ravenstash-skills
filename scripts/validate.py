@@ -2,8 +2,9 @@
 """Validate the Ravenstash Agent Skills and Claude Code plugin.
 
 The checks need no third-party dependencies. When `claude` or `shellcheck` is
-on PATH, the script also runs `claude plugin validate --strict` and shellcheck;
-CI runs them in their own steps.
+on PATH, the script also runs `claude plugin validate --strict` and shellcheck.
+CI runs shellcheck in its own step but not `claude plugin validate`, so run the
+script locally with Claude Code installed before a change to the plugin files.
 """
 
 from __future__ import annotations

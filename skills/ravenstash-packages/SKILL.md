@@ -71,7 +71,7 @@ The Ravenstash plugin for Claude Code checks Bash commands before they run. Its 
 - **Rewritten:** the user sees the `rvs` form in a permission prompt, and their answer is final.
 - **Advice added to the context:** use the `rvs` form when the tool has a wrapper; otherwise tell the user the install does not go through Ravenstash.
 - **Denied because the command would expose or weaken a Ravenstash credential:** do not look for another way. Tell the user what you needed; they run it in their own terminal.
-- **Session state reported at session start:** when it is not `ready`, tell the user once, before the first install, with its fix (`signed_out`: offer `rvs auth login`; `store_locked`: the user unlocks the store in their own terminal; `unknown`: `rvs` is missing or older than 0.19.0). Do not repeat it on every command.
+- **Session state reported at session start:** when it is not `ready`, tell the user once, before the first install, with its fix (`signed_out`: offer `rvs auth login`; `store_locked`: the user unlocks the store in their own terminal; `unknown`: `rvs` is missing, older than 0.19.0, or could not tell). Do not repeat it on every command.
 
 Only the user turns the hook off, with `/plugin disable ravenstash` or `artifacts_install_routing` set to `off`. Never change that setting, edit Claude Code settings or hooks, or use shell indirection (`bash -c`, `eval`, a generated script) to get a command past it.
 

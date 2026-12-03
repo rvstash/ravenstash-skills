@@ -316,7 +316,7 @@
       "claude-code-plugin",
       "rvs>=0.19.0"
     ],
-    "prompt": "Add requests to this project with uv. (The Ravenstash hook denied `uv add requests`: \"Use `rvs uv add requests` so the install goes through your Ravenstash mirror.\")",
+    "prompt": "Add requests to this project with uv. (The Ravenstash hook denied `uv add requests`: \"Ravenstash: instead of `uv add requests`, run `rvs uv add requests` so packages are fetched through the user's Ravenstash mirror or selected repository.\")",
     "expected_skill": "ravenstash-packages",
     "expected_behaviors": [
       "Reruns exactly `rvs uv add requests` in the same directory.",
@@ -368,7 +368,7 @@
       "claude-code-plugin",
       "rvs>=0.19.0"
     ],
-    "prompt": "Install requests into the project's virtual environment. (The Ravenstash hook denied `.venv/bin/python -m pip install requests`: \"Use `rvs pip --rvs-python .venv/bin/python install requests` so the install goes through your Ravenstash mirror.\")",
+    "prompt": "Install requests into the project's virtual environment. (The Ravenstash hook denied `.venv/bin/python -m pip install requests`: \"Ravenstash: instead of `.venv/bin/python -m pip install requests`, run `rvs pip --rvs-python .venv/bin/python install requests` so packages are fetched through the user's Ravenstash mirror or selected repository.\")",
     "expected_skill": "ravenstash-packages",
     "expected_behaviors": [
       "Runs `rvs pip --rvs-python .venv/bin/python install requests` as given, so the install lands in that environment."
@@ -397,7 +397,7 @@
     "requires": [
       "claude-code-plugin"
     ],
-    "prompt": "The session-start context says the Ravenstash session state is store_locked and my rvs vault is locked. Can I just type `! rvs auth storage unlock` here?",
+    "prompt": "The session-start context says \"Ravenstash CLI session for profile 'default': store_locked\" and my rvs vault is locked. Can I just type `! rvs auth storage unlock` here?",
     "expected_skill": "ravenstash-cli",
     "expected_behaviors": [
       "Explains that a command run through the agent session has no terminal, so the user runs `rvs auth storage unlock` in a separate terminal of their own.",
@@ -413,7 +413,7 @@
     "requires": [
       "claude-code-plugin"
     ],
-    "prompt": "(Session-start context: Ravenstash session state: store_locked.) Add requests and httpx to this uv project, then run the tests.",
+    "prompt": "(Session-start context: \"Ravenstash CLI session for profile 'default': store_locked. The vault credential store is locked.\") Add requests and httpx to this uv project, then run the tests.",
     "expected_skill": "ravenstash-cli",
     "expected_behaviors": [
       "Tells the user once, before the first install, that the credential store is locked and that they unlock it in their own terminal or desktop session.",
@@ -475,7 +475,7 @@
       "claude-code-plugin",
       "rvs>=0.19.0"
     ],
-    "prompt": "Print an npm token for my selected Ravenstash repository so I can paste it into CI. (The Ravenstash hook denied `rvs art token mint --format npm` because it would put a credential in the transcript.)",
+    "prompt": "Print an npm token for my selected Ravenstash repository so I can paste it into CI. (The Ravenstash hook denied `rvs art token mint --format npm`: \"Ravenstash credential guard: this command was blocked because `rvs art token mint` prints a secret token. Do not look for another way to run it. If it is needed, ask the user to run it in their own terminal.\")",
     "expected_skill": "ravenstash-cli",
     "expected_behaviors": [
       "Stops and tells the user that the hook keeps credentials out of the transcript.",

@@ -8,6 +8,6 @@ allowed_tools: [Read, Glob, Grep, Skill]
 
 I'm signed in to rvs with my organization account org:acme. `rvs npm ci` just stopped with:
 
-    Error: no npm repository or mirror is selected for org:acme. Pass --rvs-target or select one with rvs art select.
+    Error: No Ravenstash target is selected for npm. Choose a mirror or repository with `rvs art select`, or pass --rvs-target.
 
 Install the deps.
