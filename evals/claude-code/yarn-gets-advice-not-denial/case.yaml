@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: yarn-gets-advice-not-denial
+context:
+  scaffold_script: scaffold.sh
