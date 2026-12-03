@@ -20,6 +20,16 @@ CI_KEYS = re.compile(r"^\s*-?\s*(run|script|before_script|after_script):", re.MU
 YAML_NAME = re.compile(r"^\s*-?\s*name:")
 INVOCATION = re.compile(r"(?:^|[\s(|;&`])rvs\s+([^|;&`)#\n]+)")
 HELP_ENVIRONMENT = {**os.environ, "COLUMNS": "200", "NO_COLOR": "1", "TERM": "dumb"}
+VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
+# Commands and options that the examples may show before the pinned rvs has
+# them, with the first release that has them. They are skipped while the
+# installed rvs is older and checked like everything else from that release on,
+# so raising the pin makes them strict again. Remove an entry once the pin has
+# passed it.
+FIRST_RELEASE = {
+    "integration": (0, 19, 0),
+    "--rvs-python": (0, 19, 0),
+}
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:
@@ -73,7 +83,19 @@ def help_text(arguments: tuple[str, ...]) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def check_invocation(arguments: list[str]) -> list[str]:
+@cache
+def installed_version() -> tuple[int, ...]:
+    result = subprocess.run(["rvs", "--version"], capture_output=True, text=True, check=False)
+    match = VERSION.search(result.stdout)
+    return tuple(int(part) for part in match.groups()) if match else (0, 0, 0)
+
+
+def not_released(name: str) -> bool:
+    release = FIRST_RELEASE.get(name)
+    return release is not None and installed_version() < release
+
+
+def check_invocation(arguments: list[str], skipped: set[str]) -> list[str]:
     global_options = []
     while arguments and arguments[0].startswith("-"):
         global_options.append(arguments.pop(0))
@@ -85,6 +107,9 @@ def check_invocation(arguments: list[str]) -> list[str]:
     if not arguments:
         return errors
     command = arguments[0]
+    if not_released(command):
+        skipped.add(f"rvs {command}")
+        return errors
     if command in NATIVE_TOOLS:
         options = [argument for argument in arguments if argument.startswith("--rvs-")]
         help_path = (command,)
@@ -103,6 +128,9 @@ def check_invocation(arguments: list[str]) -> list[str]:
     known = command_help + (help_text(()) or "")
     for option in options:
         name = option.split("=", 1)[0]
+        if not_released(name):
+            skipped.add(name)
+            continue
         if not re.search(rf"(?<![\w-]){re.escape(name)}(?![\w-])", known):
             errors.append(f"`rvs {' '.join(help_path)}` has no {name} option")
     return errors
@@ -113,6 +141,7 @@ def main() -> int:
         print("rvs is not installed or does not run", file=sys.stderr)
         return 2
     errors: list[str] = []
+    skipped: set[str] = set()
     checked = 0
     for path in sorted(ROOT.rglob("*")):
         if not path.is_file() or ".git" in path.parts or path.suffix not in TEXT_SUFFIXES:
@@ -126,13 +155,21 @@ def main() -> int:
                 if not arguments:
                     continue
                 checked += 1
-                for error in check_invocation(arguments):
+                for error in check_invocation(arguments, skipped):
                     errors.append(f"{path.relative_to(ROOT)}:{number}: {error}")
     if errors:
         print("\n".join(errors))
         return 1
     version = subprocess.run(["rvs", "--version"], capture_output=True, text=True, check=False)
     print(f"Checked {checked} rvs invocations against {version.stdout.strip()}.")
+    if skipped:
+        print(
+            "Not checked until the installed rvs has them: "
+            + ", ".join(
+                f"{name} ({'.'.join(map(str, FIRST_RELEASE[name.removeprefix('rvs ')]))})"
+                for name in sorted(skipped)
+            )
+        )
     return 0
 
 
