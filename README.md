@@ -32,16 +32,16 @@ A private mirror lets you install from PyPI, npm, and Maven Central through Rave
 
 ```bash
 claude plugin marketplace add rvstash/ravenstash-skills
-claude plugin install ravenstash@ravenstash
+claude plugin install ravenstash@ravenstash-plugins
 ```
 
 Inside a Claude Code session, `/plugin install ravenstash --marketplace rvstash/ravenstash-skills` does both in one step.
 
-Claude Code does not update plugins from this marketplace on its own until you turn auto-update on: run `/plugin`, open the **Marketplaces** tab, select `ravenstash`, and turn on auto-update. To update by hand:
+Claude Code does not update plugins from this marketplace on its own until you turn auto-update on: run `/plugin`, open the **Marketplaces** tab, select `ravenstash-plugins`, and turn on auto-update. To update by hand:
 
 ```bash
-claude plugin marketplace update ravenstash
-claude plugin update ravenstash@ravenstash
+claude plugin marketplace update ravenstash-plugins
+claude plugin update ravenstash@ravenstash-plugins
 ```
 
 ### Routing modes

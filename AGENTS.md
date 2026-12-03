@@ -10,7 +10,7 @@ This file is the complete operating guide for automated contributors to the Rave
 ## Repository role
 
 - This is the canonical source for portable `SKILL.md` workflows that teach AI agents how to use released Ravenstash products and the `rvs` CLI.
-- The repository root is also a Claude Code marketplace (`.claude-plugin/marketplace.json`) and its single plugin `ravenstash` (`.claude-plugin/plugin.json`, source `./`). The plugin loads `skills/` unchanged and adds `hooks/hooks.json`, which runs `hooks/rvs-hook.sh` for Bash commands and at session start.
+- The repository root is also a Claude Code marketplace `ravenstash-plugins` (`.claude-plugin/marketplace.json`) and its single plugin `ravenstash` (`.claude-plugin/plugin.json`, source `./`). The plugin loads `skills/` unchanged and adds `hooks/hooks.json`, which runs `hooks/rvs-hook.sh` for Bash commands and at session start.
 - It is not the public product documentation, a copy of the CLI command reference, an MCP server, or an authorization layer. The hook only reroutes or denies commands; it never approves one, and Ravenstash authorizes every request.
 - Skills live under `skills/<name>/SKILL.md`. Conditional detail belongs in that skill's `references/` directory.
 

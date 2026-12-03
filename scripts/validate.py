@@ -293,8 +293,8 @@ def validate_plugin(release: str | None, errors: list[str]) -> None:
             errors.append(f"{label}: experimental.evals must name {PLUGIN_EVALS.relative_to(ROOT)}")
     if marketplace is not None:
         label = "marketplace.json"
-        if marketplace.get("name") != "ravenstash":
-            errors.append(f"{label}: name must be ravenstash")
+        if marketplace.get("name") != "ravenstash-plugins":
+            errors.append(f"{label}: name must be ravenstash-plugins")
         if not isinstance(marketplace.get("owner"), dict) or not marketplace["owner"].get("name"):
             errors.append(f"{label}: owner.name is required")
         plugins = marketplace.get("plugins")
