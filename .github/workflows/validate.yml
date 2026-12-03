@@ -17,10 +17,26 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Validate skill packages and eval catalog
+      # Also runs the hook shim tests and shellcheck. `claude plugin validate`
+      # runs only where Claude Code is installed: its pinned npm package is a
+      # ~190 MB download per run, so contributors run it locally instead.
+      - name: Validate skills, eval catalog, plugin files, and hook shim
         run: python3 scripts/validate.py
+      - name: Lint the hook shim
+        run: shellcheck -s sh hooks/rvs-hook.sh
       - name: Check whitespace
         run: git diff --check
+
+  hook-shim:
+    # macOS runs the shim under bash in POSIX mode; Ubuntu under dash.
+    runs-on: macos-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Test the hook shim with a fake rvs
+        run: python3 tests/test_rvs_hook.py
 
   commands:
     runs-on: ubuntu-latest

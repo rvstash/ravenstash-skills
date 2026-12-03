@@ -1,16 +1,47 @@
 #!/usr/bin/env python3
-"""Validate Ravenstash Agent Skill packages with no third-party dependencies."""
+"""Validate the Ravenstash Agent Skills and Claude Code plugin.
+
+The checks need no third-party dependencies. When `claude` or `shellcheck` is
+on PATH, the script also runs `claude plugin validate --strict` and shellcheck;
+CI runs them in their own steps.
+"""
 
 from __future__ import annotations
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
+PLUGIN_MANIFEST = ROOT / ".claude-plugin" / "plugin.json"
+MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
+HOOKS = ROOT / "hooks" / "hooks.json"
+HOOK_SCRIPT = ROOT / "hooks" / "rvs-hook.sh"
+PLUGIN_EVALS = ROOT / "evals" / "claude-code"
+ROUTING_OPTION = "artifacts_install_routing"
+ROUTING_MODES = ["redirect", "rewrite", "advise", "off"]
+# Top-level plugin.json fields this repository uses; `claude plugin validate`
+# knows the full list.
+PLUGIN_FIELDS = {
+    "name", "displayName", "version", "description", "author", "homepage",
+    "repository", "license", "keywords", "documentationUrl", "supportUrl",
+    "privacyPolicyUrl", "termsOfServiceUrl", "experimental", "userConfig",
+}
+USER_CONFIG_FIELDS = {
+    "type", "title", "description", "required", "default", "options",
+    "multiple", "sensitive", "min", "max",
+}
+PROMPT_FIELDS = {
+    "schema_version", "name", "description", "tags", "plugins", "runs",
+    "expected_outcome", "model", "max_turns", "timeout_seconds", "allowed_tools",
+    "disallowed_tools", "append_system_prompt", "env",
+}
+GRADER_TYPES = {"regex", "tool_used", "tool_order", "file_exists", "llm", "baseline"}
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+$")
 MARKDOWN_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -82,7 +113,7 @@ def validate_openai_yaml(skill_dir: Path, name: str, errors: list[str]) -> None:
         )
 
 
-def validate_skills(errors: list[str]) -> set[str]:
+def validate_skills(errors: list[str]) -> tuple[set[str], str | None]:
     names: set[str] = set()
     versions: dict[str, str] = {}
     compatibilities: dict[str, str] = {}
@@ -139,7 +170,8 @@ def validate_skills(errors: list[str]) -> set[str]:
             "skills: inconsistent ravenstash-rvs-compatibility values: "
             f"{compatibilities}"
         )
-    return names
+    release = next(iter(versions.values())) if len(set(versions.values())) == 1 else None
+    return names, release
 
 
 def validate_evals(skill_names: set[str], errors: list[str]) -> None:
@@ -175,17 +207,230 @@ def validate_evals(skill_names: set[str], errors: list[str]) -> None:
                 isinstance(item, str) and item.strip() for item in value
             ):
                 errors.append(f"{label}: {field} must be a non-empty string array")
+        requires = case.get("requires", ["none"])
+        if not isinstance(requires, list) or not requires or not all(
+            isinstance(item, str) and item.strip() for item in requires
+        ):
+            errors.append(f"{label}: requires, when present, must be a non-empty string array")
+
+
+def load_json(path: Path, errors: list[str]) -> dict | None:
+    label = path.relative_to(ROOT)
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        errors.append(f"{label}: {exc}")
+        return None
+    if not isinstance(value, dict):
+        errors.append(f"{label}: expected a JSON object")
+        return None
+    return value
+
+
+def minimum_rvs_version(errors: list[str]) -> str | None:
+    match = re.search(r"(?m)^MIN_RVS_VERSION=(\d+\.\d+\.\d+)$", HOOK_SCRIPT.read_text("utf-8"))
+    if not match:
+        errors.append("hooks/rvs-hook.sh: MIN_RVS_VERSION is missing")
+        return None
+    return match.group(1)
+
+
+def validate_plugin(release: str | None, errors: list[str]) -> None:
+    """Check the plugin files for the rules this repository relies on.
+
+    `claude plugin validate --strict` remains the authoritative schema check;
+    these checks keep the release, mode names, and minimum rvs consistent.
+    """
+    manifest = load_json(PLUGIN_MANIFEST, errors)
+    marketplace = load_json(MARKETPLACE, errors)
+    hooks = load_json(HOOKS, errors)
+    minimum = minimum_rvs_version(errors)
+    if manifest is not None:
+        label = "plugin.json"
+        for field in sorted(set(manifest) - PLUGIN_FIELDS):
+            errors.append(f"{label}: unexpected field {field}")
+        if manifest.get("name") != "ravenstash":
+            errors.append(f"{label}: name must be ravenstash")
+        if manifest.get("version") != release:
+            errors.append(f"{label}: version must equal the skills' metadata.version {release}")
+        if manifest.get("license") != "MIT":
+            errors.append(f"{label}: license must be MIT")
+        if not isinstance(manifest.get("author"), dict) or not manifest["author"].get("name"):
+            errors.append(f"{label}: author.name is required")
+        for field in ("homepage", "documentationUrl", "supportUrl", "privacyPolicyUrl", "termsOfServiceUrl"):
+            value = manifest.get(field)
+            if value is not None and not (isinstance(value, str) and value.startswith("https://")):
+                errors.append(f"{label}: {field} must be an https:// URL")
+        description = manifest.get("description")
+        if not isinstance(description, str) or not description.strip():
+            errors.append(f"{label}: description is required")
+        elif minimum and f"rvs {minimum} or later" not in description:
+            errors.append(f"{label}: description must state the minimum rvs {minimum}")
+        options = manifest.get("userConfig")
+        if not isinstance(options, dict) or set(options) != {ROUTING_OPTION}:
+            errors.append(f"{label}: userConfig must declare only {ROUTING_OPTION}")
+        else:
+            option = options[ROUTING_OPTION]
+            for field in sorted(set(option) - USER_CONFIG_FIELDS):
+                errors.append(f"{label}: userConfig.{ROUTING_OPTION} has unknown field {field}")
+            for field in ("type", "title", "description"):
+                if not option.get(field):
+                    errors.append(f"{label}: userConfig.{ROUTING_OPTION}.{field} is required")
+            if option.get("type") != "string":
+                errors.append(f"{label}: userConfig.{ROUTING_OPTION}.type must be string")
+            if option.get("options") != ROUTING_MODES:
+                errors.append(f"{label}: userConfig.{ROUTING_OPTION}.options must be {ROUTING_MODES}")
+            if option.get("default") != "redirect":
+                errors.append(f"{label}: userConfig.{ROUTING_OPTION}.default must be redirect")
+        evals = manifest.get("experimental", {}).get("evals")
+        if evals != PLUGIN_EVALS.relative_to(ROOT).as_posix():
+            errors.append(f"{label}: experimental.evals must name {PLUGIN_EVALS.relative_to(ROOT)}")
+    if marketplace is not None:
+        label = "marketplace.json"
+        if marketplace.get("name") != "ravenstash":
+            errors.append(f"{label}: name must be ravenstash")
+        if not isinstance(marketplace.get("owner"), dict) or not marketplace["owner"].get("name"):
+            errors.append(f"{label}: owner.name is required")
+        plugins = marketplace.get("plugins")
+        if not isinstance(plugins, list) or len(plugins) != 1:
+            errors.append(f"{label}: expected exactly one plugin entry")
+        else:
+            entry = plugins[0]
+            if manifest is not None and entry.get("name") != manifest.get("name"):
+                errors.append(f"{label}: the plugin entry name must match plugin.json")
+            if entry.get("source") != "./":
+                errors.append(f"{label}: the plugin source must be ./")
+            if minimum and f"rvs {minimum} or later" not in entry.get("description", ""):
+                errors.append(f"{label}: the plugin description must state the minimum rvs {minimum}")
+    if hooks is not None:
+        validate_hooks(hooks, errors)
+    if minimum:
+        readme = (ROOT / "README.md").read_text("utf-8")
+        if f"rvs` {minimum}" not in readme and f"rvs {minimum}" not in readme:
+            errors.append(f"README.md: must state the minimum rvs {minimum}")
+
+
+def validate_hooks(hooks: dict, errors: list[str]) -> None:
+    label = "hooks/hooks.json"
+    events = hooks.get("hooks")
+    if not isinstance(events, dict) or set(events) != {"PreToolUse", "SessionStart"}:
+        errors.append(f"{label}: expected a hooks object with PreToolUse and SessionStart")
+        return
+    expected_args = ["${CLAUDE_PLUGIN_ROOT}/hooks/rvs-hook.sh"]
+    for event, groups in events.items():
+        if not isinstance(groups, list) or len(groups) != 1:
+            errors.append(f"{label}: {event} must have one matcher group")
+            continue
+        group = groups[0]
+        if event == "PreToolUse" and group.get("matcher") != "Bash":
+            errors.append(f"{label}: PreToolUse must match Bash")
+        handlers = group.get("hooks")
+        if not isinstance(handlers, list) or len(handlers) != 1:
+            errors.append(f"{label}: {event} must run one handler")
+            continue
+        handler = handlers[0]
+        # Exec form: no shell re-parses the plugin path, and the script needs
+        # no executable bit.
+        if handler.get("type") != "command" or handler.get("command") != "sh":
+            errors.append(f"{label}: {event} must run sh in exec form")
+        if handler.get("args") != expected_args:
+            errors.append(f"{label}: {event} args must be {expected_args}")
+        if handler.get("timeout") != 10:
+            errors.append(f"{label}: {event} timeout must be 10 seconds")
+        if "onFailure" in handler:
+            errors.append(f"{label}: {event} must not block when the hook fails")
+
+
+def frontmatter_keys(path: Path, errors: list[str]) -> dict[str, str]:
+    try:
+        block = frontmatter(path)
+    except ValueError as exc:
+        errors.append(f"{path.relative_to(ROOT)}: {exc}")
+        return {}
+    return {
+        match.group(1): match.group(2).strip()
+        for match in re.finditer(r"(?m)^([A-Za-z_]+):\s*(.*)$", block)
+    }
+
+
+def validate_plugin_evals(errors: list[str]) -> None:
+    """Check the `claude plugin eval` suite's layout; running it costs model calls."""
+    cases = sorted(path.parent for path in PLUGIN_EVALS.glob("*/prompt.md"))
+    if not cases:
+        errors.append(f"{PLUGIN_EVALS.relative_to(ROOT)}: no cases")
+    for case in cases:
+        label = case.relative_to(ROOT)
+        if not NAME_RE.fullmatch(case.name):
+            errors.append(f"{label}: case directory names are lowercase and hyphenated")
+        prompt = frontmatter_keys(case / "prompt.md", errors)
+        for key in sorted(set(prompt) - PROMPT_FIELDS):
+            errors.append(f"{label}/prompt.md: unknown field {key}")
+        graders = sorted((case / "graders").glob("*.md"))
+        if not graders:
+            errors.append(f"{label}: needs at least one grader")
+        for grader in graders:
+            fields = frontmatter_keys(grader, errors)
+            if fields.get("type") not in GRADER_TYPES:
+                errors.append(f"{grader.relative_to(ROOT)}: unknown grader type")
+            pattern = fields.get("input_match") or fields.get("pattern")
+            if pattern:
+                try:
+                    re.compile(pattern.strip("'"))
+                except re.error as exc:
+                    errors.append(f"{grader.relative_to(ROOT)}: invalid regex: {exc}")
+        case_yaml = case / "case.yaml"
+        if case_yaml.is_file():
+            text = case_yaml.read_text("utf-8")
+            if f"name: {case.name}\n" not in text or 'schema_version: "1.1"' not in text:
+                errors.append(f"{case_yaml.relative_to(ROOT)}: needs schema_version 1.1 and its name")
+            script = re.search(r"(?m)^\s+scaffold_script:\s*(\S+)$", text)
+            if script and not (case / script.group(1)).is_file():
+                errors.append(f"{case_yaml.relative_to(ROOT)}: missing {script.group(1)}")
+
+
+def run_tool(command: list[str], label: str, errors: list[str]) -> None:
+    result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        output = (result.stdout + result.stderr).strip()
+        errors.append(f"{label} failed:\n{output}")
+
+
+def run_optional_tools(errors: list[str]) -> list[str]:
+    notes = []
+    run_tool([sys.executable, "tests/test_rvs_hook.py"], "hook shim tests", errors)
+    if shutil.which("shellcheck"):
+        run_tool(["shellcheck", "-s", "sh", str(HOOK_SCRIPT.relative_to(ROOT))], "shellcheck", errors)
+    else:
+        notes.append("shellcheck not found; skipped the hook script lint")
+    if shutil.which("claude"):
+        run_tool(["claude", "plugin", "validate", ".", "--strict"], "claude plugin validate .", errors)
+        run_tool(
+            ["claude", "plugin", "validate", ".claude-plugin/plugin.json", "--strict"],
+            "claude plugin validate .claude-plugin/plugin.json",
+            errors,
+        )
+    else:
+        notes.append("claude not found; skipped `claude plugin validate . --strict`")
+    return notes
 
 
 def main() -> int:
     errors: list[str] = []
-    skill_names = validate_skills(errors)
+    skill_names, release = validate_skills(errors)
     validate_evals(skill_names, errors)
+    validate_plugin(release, errors)
+    validate_plugin_evals(errors)
+    notes = run_optional_tools(errors)
+    for note in notes:
+        print(f"NOTE: {note}", file=sys.stderr)
     if errors:
         for error in errors:
             print(f"ERROR: {error}", file=sys.stderr)
         return 1
-    print(f"Validated {len(skill_names)} skills and the behavioral eval catalog.")
+    print(
+        f"Validated {len(skill_names)} skills, the behavioral eval catalog, "
+        "the Claude Code plugin, and its hook shim."
+    )
     return 0
 
 
