@@ -1,0 +1,30 @@
+{
+  "description": "Ravenstash: route package installs in the Bash tool through rvs and report the local Ravenstash session state at session start.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/rvs-hook.sh"],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh",
+            "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/rvs-hook.sh"],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

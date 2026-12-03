@@ -1,0 +1,39 @@
+{
+  "name": "ravenstash",
+  "displayName": "Ravenstash",
+  "version": "0.12.0",
+  "description": "Sends the PyPI, npm, and Maven installs that Claude Code runs through rvs, so they use your Ravenstash private mirror or repository with no credentials in project files, and adds the Ravenstash Agent Skills. Requires rvs 0.19.0 or later.",
+  "author": {
+    "name": "Ravenstash",
+    "url": "https://ravenstash.com"
+  },
+  "homepage": "https://docs.ravenstash.com/cli/claude-code/",
+  "repository": "https://github.com/rvstash/ravenstash-skills",
+  "license": "MIT",
+  "keywords": [
+    "ravenstash",
+    "rvs",
+    "pypi",
+    "npm",
+    "maven",
+    "private-mirror",
+    "package-registry",
+    "dependencies"
+  ],
+  "documentationUrl": "https://docs.ravenstash.com/cli/claude-code/",
+  "supportUrl": "https://github.com/rvstash/ravenstash-skills/issues",
+  "privacyPolicyUrl": "https://ravenstash.com/privacy/",
+  "termsOfServiceUrl": "https://ravenstash.com/terms/",
+  "experimental": {
+    "evals": "evals/claude-code"
+  },
+  "userConfig": {
+    "artifacts_install_routing": {
+      "type": "string",
+      "title": "Artifacts install routing",
+      "description": "What the hook does with a PyPI, npm, or Maven install run without rvs: redirect denies it and gives the rvs form to run (default); rewrite turns a simple install into its rvs form and always asks you first; advise only adds a recommendation; off does nothing. The credential guard stays on in every mode.",
+      "options": ["redirect", "rewrite", "advise", "off"],
+      "default": "redirect"
+    }
+  }
+}

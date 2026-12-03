@@ -1,0 +1,17 @@
+{
+  "name": "ravenstash",
+  "owner": {
+    "name": "Ravenstash",
+    "url": "https://ravenstash.com"
+  },
+  "metadata": {
+    "description": "Official Ravenstash plugin for Claude Code."
+  },
+  "plugins": [
+    {
+      "name": "ravenstash",
+      "source": "./",
+      "description": "Sends the PyPI, npm, and Maven installs that Claude Code runs through rvs and adds the Ravenstash Agent Skills. Requires rvs 0.19.0 or later."
+    }
+  ]
+}
