@@ -17,7 +17,7 @@ Use an official private mirror once:
 rvs pip --rvs-target mirror:pypiorg install requests
 ```
 
-`rvs pip` runs the first `pip` on `PATH`. From `rvs` 0.19.0, `--rvs-python PATH` runs `PATH -m pip` instead, so the install lands in that interpreter's environment, such as the project's virtual environment:
+`rvs pip` runs the first `pip` on `PATH`. `--rvs-python PATH` runs `PATH -m pip` instead, so the install lands in that interpreter's environment, such as the project's virtual environment:
 
 ```bash
 rvs pip --rvs-python .venv/bin/python install requests

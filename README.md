@@ -2,7 +2,7 @@
 
 Official Agent Skills for Ravenstash products and the `rvs` developer CLI, and the Ravenstash plugin for Claude Code. This repository contains the portable workflows, their behavioral evals, and the plugin's hook.
 
-The 0.12 skill source targets the `rvs` 0.18.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's install hook needs `rvs` 0.19.0 or later. Installed CLI help remains the execution authority.
+The 0.12 skill source targets the `rvs` 0.19.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's install hook needs `rvs` 0.19.0 or later. Installed CLI help remains the execution authority.
 
 The skills follow the [Agent Skills specification](https://agentskills.io/) and are designed for Codex, GitHub Copilot, Claude Code, Cursor, and other compatible agents. They teach product-specific decisions and safety boundaries; current facts and complete command references remain in the [Ravenstash documentation](https://docs.ravenstash.com/).
 

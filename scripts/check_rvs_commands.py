@@ -26,10 +26,7 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 # installed rvs is older and checked like everything else from that release on,
 # so raising the pin makes them strict again. Remove an entry once the pin has
 # passed it.
-FIRST_RELEASE = {
-    "integration": (0, 19, 0),
-    "--rvs-python": (0, 19, 0),
-}
+FIRST_RELEASE: dict[str, tuple[int, int, int]] = {}
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:
