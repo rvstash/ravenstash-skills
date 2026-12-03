@@ -25,7 +25,7 @@ Device login requires the user to review and approve the browser request. Do not
 
 ### Session states and stores
 
-`rvs auth status` reports the profile's `Session state`, also as `session_state` with `--json`. A command stopped by its store exits with status 69 and includes `session_state` in `--json` error output.
+`rvs auth status` reports the profile's `Session state`, also as `session_state` with `--json`. Without a terminal, which is how an agent runs `rvs`, a command stopped by its store exits with status 69 and includes `session_state` in `--json` error output.
 
 | State | Meaning | What to do |
 | --- | --- | --- |
