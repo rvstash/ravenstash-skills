@@ -7,7 +7,7 @@
     "name": "Ravenstash",
     "url": "https://ravenstash.com"
   },
-  "homepage": "https://docs.ravenstash.com/cli/claude-code/",
+  "homepage": "https://docs.ravenstash.com/cli/claude-code/?utm_source=claude-plugin&utm_medium=integration",
   "repository": "https://github.com/rvstash/ravenstash-skills",
   "license": "MIT",
   "keywords": [
