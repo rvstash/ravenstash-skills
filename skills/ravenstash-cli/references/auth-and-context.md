@@ -31,7 +31,7 @@ Device login requires the user to review and approve the browser request. Do not
 | --- | --- | --- |
 | `ready` | Signed in; the store answers. | Continue. |
 | `signed_out` | No session for the profile. | Ask before running `rvs auth login`. |
-| `store_locked` | The rvs vault or the Linux keyring is locked. | Ask the user to unlock it in their own terminal or desktop session, then retry. Never unlock it yourself. |
+| `store_locked` | The rvs vault or the Linux keyring is locked, or macOS needs the user's approval before an updated `rvs` can use its Keychain entries. | Ask the user to unlock it in their own terminal or desktop session, then retry. On macOS, the user runs `rvs auth status` in their own terminal and chooses Always Allow. Never unlock or approve it yourself. |
 | `store_unreachable` | The store does not answer, for example a sandbox blocks the keyring. | Report the fix `rvs` printed; `rvs auth storage doctor` shows the options. |
 | `store_read_only` | The session cannot be refreshed because its store cannot be written. | Report the fix; the session keeps working until its access token expires. |
 | `token_env` | `RVS_TOKEN` is set, so the profile acts as automation. | Do not mix it with a stored session. |
@@ -134,6 +134,8 @@ Agent rules for the default mirror:
 
 `rvs art status` and `rvs status` only read. They show one line per format: its selected target, the default mirror marked as automatic, or `not selected`. With root `--json`, `rvs art status` adds a `formats` object and `rvs status` adds `targets.artifacts_by_format`; each has one entry per format with `target`, `type`, and `source` (`selected`, `default_mirror`, or `none`). The earlier single-target fields remain but are filled only when one target is selected for every selected format, so read the per-format entries.
 
-### Configuration upgrade
+### Configuration and storage upgrades
+
+The first command of an `rvs` 0.18 release upgrades local credential storage once and records it in `~/.rvs/credential-storage-version`. Each profile keeps its store. Releases before 0.18 cannot use a session in the file store; do not move sessions or delete profiles to prepare a downgrade unless the user asks.
 
 The first command of an `rvs` 0.17 release upgrades `~/.rvs/config.toml` to schema 2 and keeps the original as `config.toml.schema-1.bak`. A repository selected without a format before the upgrade stays selected for every format until it is selected again. Earlier releases refuse the upgraded file. Do not edit the configuration or restore the backup unless the user asks to return to an earlier release.

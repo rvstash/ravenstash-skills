@@ -38,7 +38,7 @@ Ravenstash commands emit one JSON result. Output from native passthrough tools r
 - Interactive sessions use `rvs auth login` and browser-backed device authorization. Do not request a Ravenstash password.
 - Verify server identity with `rvs auth whoami`; do not infer it only from local metadata.
 - Each local profile keeps its session in one store: the OS keyring, an obfuscated file only the user can read where no keyring exists, or the passphrase-protected rvs vault. Do not inspect, copy, or print credentials from any store, and do not run `rvs auth storage set` unless the user asked to move the session.
-- Never unlock a store. When a command exits with status 69, or `rvs auth status` reports `store_locked`, `store_unreachable`, or `store_read_only`, stop and relay the fix `rvs` printed; the user unlocks the vault with `rvs auth storage unlock` or the keyring through their desktop session in their own terminal, then you retry.
+- Never unlock a store. When a command exits with status 69, or `rvs auth status` reports `store_locked`, `store_unreachable`, or `store_read_only`, stop and relay the fix `rvs` printed; the user unlocks the vault with `rvs auth storage unlock` or the keyring through their desktop session in their own terminal, then you retry. On macOS, the Keychain asks again after every `rvs` update: the user runs `rvs auth status` in their own terminal and chooses Always Allow.
 - Unattended jobs use `RVS_TOKEN` supplied by a secret manager. Do not run device login in CI, write the token to project files, or print it.
 - `RVS_TOKEN` takes precedence over profile credentials and is not refreshed.
 
