@@ -15,15 +15,7 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
     version: "0.19.0"
 ```
 
-On other CI systems, use the portable installer with an exact version:
-
-```bash
-curl -fsSL https://ravenstash.com/install.sh \
-  | RVS_INSTALL_METHOD=portable RVS_INSTALL_VERSION=0.19.0 bash
-export PATH="$HOME/.local/bin:$PATH"
-```
-
-Keep the plain installer for interactive machines; on Debian-family systems it configures APT, which follows the newest release.
+On other CI systems, follow the [CI instructions](https://docs.ravenstash.com/ci/overview/), which install one exact `rvs` version in a user-local directory. Do not use the interactive installer in CI: on Debian-family systems it configures APT, which follows the newest release.
 
 ## Authentication
 

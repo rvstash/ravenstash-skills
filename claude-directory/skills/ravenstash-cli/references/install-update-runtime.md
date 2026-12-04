@@ -4,19 +4,7 @@ Load only for installation, upgrades, runtime management, or shell changes.
 
 ## Install and update
 
-The shell installer selects the released native build on supported Linux and macOS systems:
-
-```bash
-curl -fsSL https://ravenstash.com/install.sh | bash
-```
-
-Windows 11 uses PowerShell:
-
-```powershell
-irm https://ravenstash.com/install.ps1 | iex
-```
-
-The supported release targets Linux glibc and musl, macOS, and Windows on amd64 and arm64, plus versioned Nix flakes and matching Linux paths for WSL2. The installer executes downloaded code. Show the applicable command and installer URL for review; run it only when the user has authorized the host-level installation. CI jobs install an exact version instead; see the packages skill's automation reference or the [setup-ravenstash action](https://github.com/rvstash/setup-ravenstash).
+These skills do not install `rvs`. When it is missing, send the user to the [installation instructions](https://docs.ravenstash.com/cli/overview/), which list the installer for each system and the [supported platforms](https://docs.ravenstash.com/reference/cli-platform-support/): Linux glibc and musl, macOS, and Windows on amd64 and arm64, plus Nix and WSL2. Installing is a host-level change the user makes; do not download or run an installer yourself. CI jobs install an exact version instead; see the packages skill's automation reference.
 
 Check for compatible updates without applying one:
 

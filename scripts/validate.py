@@ -39,6 +39,12 @@ DIRECTORY_COPIES = {
     "LICENSE": "LICENSE",
     ".claude-plugin/icon.png": ".claude-plugin/icon.png",
 }
+# A downloaded script piped into a shell, which Anthropic's directory refuses
+# unless both its version and a checksum are pinned. Link to the install page.
+INSTALLER_RE = re.compile(
+    r"(?i)\b(?:curl|wget|irm|iwr|invoke-(?:restmethod|webrequest))\b[^\n]*\|\s*(?:\w+=\S*\s+)*(?:ba|z|da)?sh\b"
+    r"|\|\s*iex\b|\binstall\.(?:sh|ps1)\b"
+)
 DOWNLOAD_AND_RUN_RE = re.compile(r"(?i)\|\s*(?:ba|z)?sh\b|\|\s*iex\b|\b(?:npx|uvx|pipx|bunx|dlx)\b")
 ROUTING_OPTION = "artifacts_install_routing"
 ROUTING_MODES = ["redirect", "rewrite", "advise", "off"]
@@ -454,6 +460,16 @@ def validate_directory_plugin(release: str | None, errors: list[str]) -> None:
             for field in ("author", "repository", "license", "privacyPolicyUrl", "termsOfServiceUrl"):
                 if manifest.get(field) != root_manifest.get(field):
                     errors.append(f"{label}/.claude-plugin/plugin.json: {field} must match .claude-plugin/plugin.json")
+    for path in sorted((ROOT / "skills").rglob("*")):
+        if path.is_file() and path.suffix in {".md", ".yaml", ".json"}:
+            text = path.read_text(encoding="utf-8")
+            # Join backslash-continued lines so a split command is still seen.
+            for line in text.replace("\\\n", " ").splitlines():
+                if INSTALLER_RE.search(line):
+                    errors.append(
+                        f"{path.relative_to(ROOT).as_posix()}: link to the installation "
+                        f"instructions instead of an installer command: {line.strip()}"
+                    )
     readme = DIRECTORY_PLUGIN / "README.md"
     if readme.is_file():
         text = readme.read_text(encoding="utf-8")
