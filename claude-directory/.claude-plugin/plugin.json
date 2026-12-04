@@ -1,0 +1,27 @@
+{
+  "name": "ravenstash",
+  "displayName": "Ravenstash",
+  "version": "0.12.0",
+  "description": "Ravenstash Agent Skills: teach Claude to use the rvs CLI with your Ravenstash private PyPI, npm, Maven, container, and Helm repositories and private mirrors, with no credentials in project files. Requires rvs 0.19.0 or later.",
+  "author": {
+    "name": "Ravenstash",
+    "url": "https://ravenstash.com"
+  },
+  "homepage": "https://docs.ravenstash.com/cli/claude-code/?utm_source=claude-plugin&utm_medium=directory",
+  "repository": "https://github.com/rvstash/ravenstash-skills",
+  "license": "MIT",
+  "keywords": [
+    "ravenstash",
+    "rvs",
+    "pypi",
+    "npm",
+    "maven",
+    "private-mirror",
+    "package-registry",
+    "dependencies"
+  ],
+  "documentationUrl": "https://docs.ravenstash.com/cli/claude-code/",
+  "supportUrl": "https://github.com/rvstash/ravenstash-skills/issues",
+  "privacyPolicyUrl": "https://ravenstash.com/privacy/",
+  "termsOfServiceUrl": "https://ravenstash.com/terms/"
+}

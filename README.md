@@ -80,6 +80,10 @@ Disable the plugin with `/plugin disable ravenstash`, or set `artifacts_install_
 
 The hook is local: it makes no network call, reads no credential, and stores or sends no command text. The `rvs` commands it sends installs to connect to Ravenstash: `api.ravenstash.com`, hosts ending in `.rvsta.sh`, and, for large downloads, storage hosts ending in `.r2.cloudflarestorage.com`; the skills link to `docs.ravenstash.com`. `plugin.json` lists these hosts under `network.hosts`. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
 
+### Anthropic's plugin directory
+
+`claude-directory/` is the version submitted to Anthropic's plugin directory: the four skills without the hook, because the directory accepts hooks only from Verified organizations. It is generated from this repository's `skills/`; edit the skills here, not there.
+
 ## Install the skills in other agents
 
 Using the cross-agent skills installer:
@@ -118,7 +122,7 @@ python3 scripts/validate.py
 git diff --check
 ```
 
-The validator checks Agent Skills metadata, local reference links, Codex UI metadata, unfinished scaffolding, the behavioral eval catalog, the plugin manifest, marketplace, and hooks, and the layout of the `claude plugin eval` suite. It runs the hook shim tests (`python3 tests/test_rvs_hook.py`), and also `shellcheck` and `claude plugin validate . --strict` when they are installed.
+The validator checks Agent Skills metadata, local reference links, Codex UI metadata, unfinished scaffolding, the behavioral eval catalog, the plugin manifest, marketplace, and hooks, the directory plugin and its copies, and the layout of the `claude plugin eval` suite. It runs the hook shim tests (`python3 tests/test_rvs_hook.py`), and also `shellcheck` and `claude plugin validate . --strict` when they are installed.
 
 ### Plugin evals
 

@@ -1,0 +1,62 @@
+---
+name: ravenstash-cli
+description: Install, update, authenticate, inspect, and troubleshoot the Ravenstash rvs CLI, including local profiles, acting accounts, artifact targets, shell integration, structured output, and managed Python, Node.js, or Java runtimes. Use for rvs setup and local CLI context; use a registry workflow skill for package or OCI operations.
+license: MIT
+metadata:
+  author: Ravenstash
+  version: "0.12.0"
+  ravenstash-rvs-compatibility: "0.19.x"
+---
+
+# Ravenstash CLI
+
+Use `rvs` for Ravenstash login, local context, repository discovery, and temporary native-tool authentication. Native tools still own package formats, lock files, builds, and dependency resolution.
+
+## Preflight
+
+1. Check for the CLI with `command -v rvs`.
+2. If present, run `rvs --version`. This source targets the `0.19.x` releases and was verified against `v0.19.0`; if the installed command differs, use its help and current release notes rather than forcing these examples.
+3. Discover exact syntax with `rvs --help` and `rvs <group> --help`. Never guess a subcommand or option.
+4. Before authenticated work, inspect `rvs auth status` and `rvs status`, which verifies the signed-in user and shows the profile, acting account, API, and one target line per format: the selected repository or mirror, the default mirror used automatically, or `not selected`. For package work, use `rvs art status` as needed. Both status commands only read.
+
+For installation, signed updates, runtime management, or shell changes, read [references/install-update-runtime.md](references/install-update-runtime.md). For local profiles, acting accounts, per-format selection, the default personal mirror, and target precedence, read [references/auth-and-context.md](references/auth-and-context.md).
+
+## Structured output
+
+Place the global flag before the command:
+
+```bash
+rvs --json auth status
+rvs --json status
+rvs --json art repo list
+```
+
+Ravenstash commands emit one JSON result. Output from native passthrough tools retains the native tool's format. Do not move `--json` after the command or assume native output becomes JSON.
+
+## Authentication boundary
+
+- Interactive sessions use `rvs auth login` and browser-backed device authorization. Do not request a Ravenstash password. When a command reports that the profile is signed out, offer to run `rvs auth login`; with the keyring or file store it needs no terminal input, prints an approval URL and code, and waits. Relay both: the user's approval in the browser is the consent step.
+- Verify server identity with `rvs auth whoami`; do not infer it only from local metadata.
+- Each local profile keeps its session in one store: the OS keyring, an obfuscated file only the user can read where no keyring exists, or the passphrase-protected rvs vault. Do not inspect, copy, or print credentials from any store, and do not run `rvs auth storage set` unless the user asked to move the session.
+- Never unlock a store. When a command exits with status 69, or `rvs auth status` reports `store_locked`, `store_unreachable`, or `store_read_only`, stop and relay the fix `rvs` printed; the user unlocks the vault with `rvs auth storage unlock` or the keyring through their desktop session in their own terminal, then you retry once. A command run through your shell tool, including a shell escape typed into the agent session, has no terminal, so it cannot unlock anything. On macOS, the Keychain asks again after every `rvs` update: the user runs `rvs auth status` in their own terminal and chooses Always Allow.
+- Never ask the user to paste a passphrase, token, or recovery code into the conversation, set `RVS_TOKEN`, `RVS_CREDENTIAL_STORE`, or `RVS_HOME` to work around a session problem, switch the credential store, or suggest plaintext storage. Leave commands that print a credential, such as `rvs art token mint`, to the user's own terminal.
+- When your environment reports the Ravenstash session state at session start (the Claude Code plugin does), mention a state other than `ready` once, before the first command that needs the session, with its fix; do not repeat it on every command. `unknown` means `rvs` is missing, older than 0.19.0, or could not tell.
+- Unattended jobs use `RVS_TOKEN` supplied by a secret manager. Do not run device login in CI, write the token to project files, or print it.
+- `RVS_TOKEN` takes precedence over profile credentials and is not refreshed.
+
+## Context safety
+
+- Keep authenticated user, local profile, acting account, target, repository format, and OCI content type separate.
+- Prefer one-shot `--profile`, `--account`, and `--target` options when the user asks for one operation in a different context. Do not persist a switch unless requested.
+- Selection is kept per format (pypi, npm, maven, oci). Without `--format`, `rvs art select TARGET` changes every format the target has and `rvs art clear` clears every format; pass `--format` when the user asked to change only some formats. Never run either unless the user asked to change saved selection.
+- A personal account's interactive reads fall back to its default mirror when nothing is selected for pypi, npm, or maven, and `rvs` names that mirror on standard error. When the user named a target, pass it explicitly instead of relying on that fallback, and report the mirror named in the note when it was used. Automation with `RVS_TOKEN` never gets the default mirror and must not depend on an interactive selection.
+- If a selector is ambiguous, stop and present the stable choices. Never choose by name similarity.
+- Runtime shell shims change a startup file and require user intent.
+
+## Unsupported groups
+
+Use `rvs art`, including its `repo` subgroup. The duplicate `artifacts` spelling, top-level `repo`, and `ci` group are absent. CI package access uses an automation token and the documented package-manager or `rvs` workflow.
+
+## Completion
+
+Report the installed version and effective local profile, acting account, and target when relevant, the verification command used, and any local files or shell configuration changed. Never include credential material.

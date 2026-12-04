@@ -24,6 +24,22 @@ MARKETPLACE = ROOT / ".claude-plugin" / "marketplace.json"
 HOOKS = ROOT / "hooks" / "hooks.json"
 HOOK_SCRIPT = ROOT / "hooks" / "rvs-hook.sh"
 PLUGIN_EVALS = ROOT / "evals" / "claude-code"
+DIRECTORY_PLUGIN = ROOT / "claude-directory"
+# What Anthropic's directory accepts from an organization that is not Verified:
+# no hooks, scripts, or fields Claude Code does not read besides listing fields.
+DIRECTORY_FIELDS = {
+    "name", "displayName", "version", "description", "author", "homepage",
+    "repository", "license", "keywords", "documentationUrl", "supportUrl",
+    "privacyPolicyUrl", "termsOfServiceUrl",
+}
+DIRECTORY_ENTRIES = {".claude-plugin", "skills", "README.md", "LICENSE"}
+# Copies of the repository root kept identical by scripts/sync_directory_plugin.py.
+DIRECTORY_COPIES = {
+    "skills": "skills",
+    "LICENSE": "LICENSE",
+    ".claude-plugin/icon.png": ".claude-plugin/icon.png",
+}
+DOWNLOAD_AND_RUN_RE = re.compile(r"(?i)\|\s*(?:ba|z)?sh\b|\|\s*iex\b|\b(?:npx|uvx|pipx|bunx|dlx)\b")
 ROUTING_OPTION = "artifacts_install_routing"
 ROUTING_MODES = ["redirect", "rewrite", "advise", "off"]
 # Top-level plugin.json fields this repository uses; `claude plugin validate`
@@ -394,6 +410,63 @@ def validate_plugin_evals(errors: list[str]) -> None:
                 errors.append(f"{case_yaml.relative_to(ROOT)}: missing {script.group(1)}")
 
 
+def tree_files(path: Path) -> dict[str, bytes]:
+    if path.is_file():
+        return {"": path.read_bytes()}
+    if not path.is_dir():
+        return {}
+    return {
+        file.relative_to(path).as_posix(): file.read_bytes()
+        for file in sorted(path.rglob("*"))
+        if file.is_file() and "__pycache__" not in file.parts and file.name != ".DS_Store"
+    }
+
+
+def validate_directory_plugin(release: str | None, errors: list[str]) -> None:
+    """Check the skills-only plugin folder submitted to Anthropic's directory."""
+    label = DIRECTORY_PLUGIN.relative_to(ROOT).as_posix()
+    if not DIRECTORY_PLUGIN.is_dir():
+        errors.append(f"{label}: missing")
+        return
+    for entry in sorted(path.name for path in DIRECTORY_PLUGIN.iterdir()):
+        if entry not in DIRECTORY_ENTRIES:
+            errors.append(f"{label}: unexpected entry {entry}; the directory plugin holds only skills")
+    plugin_dir = DIRECTORY_PLUGIN / ".claude-plugin"
+    if plugin_dir.is_dir():
+        for entry in sorted(path.name for path in plugin_dir.iterdir()):
+            if entry not in {"plugin.json", "icon.png"}:
+                errors.append(f"{label}/.claude-plugin: unexpected entry {entry}")
+    for source, target in DIRECTORY_COPIES.items():
+        if tree_files(ROOT / source) != tree_files(DIRECTORY_PLUGIN / target):
+            errors.append(
+                f"{label}/{target} differs from {source}; run python3 scripts/sync_directory_plugin.py"
+            )
+    manifest = load_json(plugin_dir / "plugin.json", errors)
+    root_manifest = load_json(PLUGIN_MANIFEST, errors)
+    if manifest is not None:
+        for field in sorted(set(manifest) - DIRECTORY_FIELDS):
+            errors.append(f"{label}/.claude-plugin/plugin.json: field {field} is not accepted by the directory")
+        if manifest.get("name") != "ravenstash":
+            errors.append(f"{label}/.claude-plugin/plugin.json: name must be ravenstash")
+        if manifest.get("version") != release:
+            errors.append(f"{label}/.claude-plugin/plugin.json: version must equal the skills release {release}")
+        if root_manifest is not None:
+            for field in ("author", "repository", "license", "privacyPolicyUrl", "termsOfServiceUrl"):
+                if manifest.get(field) != root_manifest.get(field):
+                    errors.append(f"{label}/.claude-plugin/plugin.json: {field} must match .claude-plugin/plugin.json")
+    readme = DIRECTORY_PLUGIN / "README.md"
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8")
+        prose = re.sub(r"```.*?```", "", text, flags=re.S)
+        if len(prose.split()) < 40:
+            errors.append(f"{label}/README.md: the directory needs at least 40 words outside code blocks")
+        if "```" in text or DOWNLOAD_AND_RUN_RE.search(text):
+            errors.append(
+                f"{label}/README.md: link to installation instructions instead of showing commands"
+            )
+        validate_links(readme, errors)
+
+
 def run_tool(command: list[str], label: str, errors: list[str]) -> None:
     result = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode != 0:
@@ -415,6 +488,11 @@ def run_optional_tools(errors: list[str]) -> list[str]:
             "claude plugin validate .claude-plugin/plugin.json",
             errors,
         )
+        run_tool(
+            ["claude", "plugin", "validate", DIRECTORY_PLUGIN.relative_to(ROOT).as_posix(), "--strict"],
+            "claude plugin validate claude-directory",
+            errors,
+        )
     else:
         notes.append("claude not found; skipped `claude plugin validate . --strict`")
     return notes
@@ -425,6 +503,7 @@ def main() -> int:
     skill_names, release = validate_skills(errors)
     validate_evals(skill_names, errors)
     validate_plugin(release, errors)
+    validate_directory_plugin(release, errors)
     validate_plugin_evals(errors)
     notes = run_optional_tools(errors)
     for note in notes:
@@ -435,7 +514,7 @@ def main() -> int:
         return 1
     print(
         f"Validated {len(skill_names)} skills, the behavioral eval catalog, "
-        "the Claude Code plugin, and its hook shim."
+        "the Claude Code plugin, its hook shim, and the directory plugin."
     )
     return 0
 
