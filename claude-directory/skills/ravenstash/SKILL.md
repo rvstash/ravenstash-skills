@@ -4,8 +4,8 @@ description: Route Ravenstash product requests to the correct supported surface 
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.12.1"
-  ravenstash-rvs-compatibility: "0.19.x"
+  version: "0.13.0"
+  ravenstash-rvs-compatibility: "0.20.x"
 ---
 
 # Ravenstash
@@ -37,7 +37,7 @@ Read [references/product-model.md](references/product-model.md) when the request
 - Resolve the local profile, acting account, target, repository format, and OCI content type when relevant before any operation that could affect remote state. Never substitute a same-named object from another account or namespace.
 - Saved selection holds one target per format, and a personal account's interactive reads use its default mirror when that format has none. Pass the target the user named explicitly rather than relying on either, and never change saved selection unless asked.
 - Do not imply that a roadmap product or placeholder CLI group is usable. The coordinated command surface uses `rvs art repo`; top-level `rvs repo`, `rvs artifacts`, and `rvs ci` are absent.
-- Do not invent billing, quota, retention, anonymous access, or package-security behavior. Refer volatile policy questions to current public documentation.
+- Do not invent billing, quota, retention, anonymous access, or package-security behavior. `rvs art usage` reads an account's current reads and storage against its plan; refer policy questions to current public documentation.
 
 ## Completion
 

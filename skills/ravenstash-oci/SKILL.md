@@ -4,8 +4,8 @@ description: Use Ravenstash private OCI repositories for container images and He
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.12.1"
-  ravenstash-rvs-compatibility: "0.19.x"
+  version: "0.13.0"
+  ravenstash-rvs-compatibility: "0.20.x"
 ---
 
 # Ravenstash OCI
@@ -50,6 +50,7 @@ Use the returned reference unchanged. Never reconstruct stable identifiers from 
 - The saved selection is kept per format. With no `--rvs-target` and nothing selected for oci, `rvs docker`, `rvs helm`, and `rvs oras` stop and ask for a private repository with the oci format; the default mirror that personal accounts use for package reads never applies to OCI. Report the missing selection; do not select or create a repository unless the user asks.
 - A one-shot `--rvs-target` must not change saved selection. When the user asks to change it, `rvs art select NAMESPACE/REPOSITORY --format oci` changes only the OCI selection.
 - Pull, inspect, show, and discover operations are normally reads. Push and publish operations create remote state and require the exact destination to be confirmed.
+- When Ravenstash refuses a push or pull because the account reached a plan limit, report it and stop. Do not retry in a loop or push to another repository or account to get around it, and delete content to free storage only when the user asks. `rvs art usage` shows the account's reads and storage, and only reads.
 - Deleting a manifest moves it to the repository trash, where only the web app restores it; deleting a tag is immediate. See the ORAS reference.
 - An OCI tag names one manifest and is never moved to another. npm distribution tags are movable package tags and belong to the package workflow, not here.
 - Do not invent a tag, chart version, digest, or OCI path that the user did not supply or that cannot be read from the project.

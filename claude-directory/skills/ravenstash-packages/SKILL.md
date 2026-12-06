@@ -4,8 +4,8 @@ description: Use Ravenstash private PyPI, npm, and Maven repositories and read-o
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.12.1"
-  ravenstash-rvs-compatibility: "0.19.x"
+  version: "0.13.0"
+  ravenstash-rvs-compatibility: "0.20.x"
 ---
 
 # Ravenstash Packages
@@ -62,6 +62,10 @@ Run dependency installs, and commands that fetch packages before they run code, 
 ## Blocks, quarantine, and age holds
 
 Ravenstash withholds known malware, a repository's policy can quarantine a version, and a minimum release age holds back brand-new releases. When an install fails for one of these reasons, report the package, version, and reason that `rvs` or the native tool printed, and stop. Never get around it with another index or registry (`--index-url`, `--extra-index-url`, `--default-index`, `--registry`), a direct download URL, another mirror, or the native tool without `rvs`. The user decides what happens next; you may suggest an earlier version that resolves, and change a requirement only when the user agrees.
+
+## Plan limits
+
+When `rvs pip`, `uv`, `twine`, `python`, `npm`, `pnpm`, or `mvn` fails because the account has used its monthly read allowance or, when publishing, filled its storage, `rvs` may add one line on standard error with the reset date or how to free space and the billing link; the tool's exit status does not change. A command that `rvs` itself refuses prints a code such as `(ArtifactReadLimitExceeded)` or `(StorageQuotaExceeded)`. Report the limit and that line, and stop. Do not retry in a loop or move the install or publish to another repository, mirror, account, or registry to get around it, and delete packages or clear a cache to free space only when the user asks. `rvs art usage` shows the account's reads, storage, and reset date, and only reads.
 
 ## When the Ravenstash hook denied or rerouted a command
 

@@ -12,7 +12,7 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
 - name: Set up Ravenstash CLI
   uses: rvstash/setup-ravenstash@002b67ca6eedba2e4e2bb79993075b14e53cf7fb # v0.1.1
   with:
-    version: "0.19.0"
+    version: "0.20.0"
 ```
 
 On other CI systems, follow the [CI instructions](https://docs.ravenstash.com/ci/overview/), which install one exact `rvs` version in a user-local directory. Do not use the interactive installer in CI: on Debian-family systems it configures APT, which follows the newest release.
