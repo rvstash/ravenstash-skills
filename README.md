@@ -26,7 +26,7 @@ A private mirror lets you install from PyPI, npm, and Maven Central through Rave
 ### Requirements
 
 - `rvs` 0.19.0 or later on `PATH`, signed in with `rvs auth login`. Check with `rvs --version` and `rvs auth status`.
-- Claude Code 2.1.275 or later. The hook runs `sh`, so it works on macOS and Linux; on Windows it needs Git for Windows with `sh` on `PATH`, which has not been verified.
+- Claude Code 2.1.275 or later on macOS, Linux, WSL, or Windows. On Windows the hook runs in Git Bash, which Claude Code's Bash tool already needs.
 
 ### Install
 

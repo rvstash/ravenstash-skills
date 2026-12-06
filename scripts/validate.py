@@ -344,7 +344,7 @@ def validate_hooks(hooks: dict, errors: list[str]) -> None:
     if not isinstance(events, dict) or set(events) != {"PreToolUse", "SessionStart"}:
         errors.append(f"{label}: expected a hooks object with PreToolUse and SessionStart")
         return
-    expected_args = ["${CLAUDE_PLUGIN_ROOT}/hooks/rvs-hook.sh"]
+    expected_command = 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/rvs-hook.sh"'
     for event, groups in events.items():
         if not isinstance(groups, list) or len(groups) != 1:
             errors.append(f"{label}: {event} must have one matcher group")
@@ -357,12 +357,13 @@ def validate_hooks(hooks: dict, errors: list[str]) -> None:
             errors.append(f"{label}: {event} must run one handler")
             continue
         handler = handlers[0]
-        # Exec form: no shell re-parses the plugin path, and the script needs
-        # no executable bit.
-        if handler.get("type") != "command" or handler.get("command") != "sh":
-            errors.append(f"{label}: {event} must run sh in exec form")
-        if handler.get("args") != expected_args:
-            errors.append(f"{label}: {event} args must be {expected_args}")
+        # Shell form, so Claude Code on Windows runs it in Git Bash: exec form
+        # needs `sh` on the Windows PATH, which Git for Windows does not add.
+        # The quoted placeholder survives spaces, and `sh` needs no executable bit.
+        if handler.get("type") != "command" or handler.get("command") != expected_command:
+            errors.append(f"{label}: {event} command must be {expected_command}")
+        if "args" in handler or "shell" in handler:
+            errors.append(f"{label}: {event} must use shell form with the default shell")
         if handler.get("timeout") != 10:
             errors.append(f"{label}: {event} timeout must be 10 seconds")
         if "onFailure" in handler:
