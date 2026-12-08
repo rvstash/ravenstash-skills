@@ -20,7 +20,7 @@ rvs art repo create platform/packages --format pypi,npm
 rvs art repo create platform/packages --format pypi --format npm
 ```
 
-A bare name creates the repository in the acting account's default namespace. A logical repository can contain several formats. Confirm all intended formats rather than creating another same-named repository to compensate for a missing lane.
+A bare name creates the repository in the acting account's default namespace; `--account` creates it in another account. Add `--select` only when the user also asked to select the new repository: it selects it for the formats it was created with and keeps the other formats' selections. A logical repository can contain several formats. Confirm all intended formats rather than creating another same-named repository to compensate for a missing lane.
 
 ## Saved selection
 
