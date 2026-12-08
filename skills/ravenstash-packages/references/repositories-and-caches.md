@@ -52,7 +52,7 @@ rvs art select custom-mirror:company-python
 
 Every personal account has a private mirror of each Ravenstash-provided source. `rvs art mirror create` reports the account's existing mirror of a source instead of failing; its age options apply only to a newly created mirror. A mirror the user deleted is not recreated automatically; `rvs art mirror create --format FORMAT --select` adds it again and selects it, and runs only when the user asks.
 
-A mirror has one format. Selecting it, with `rvs art select mirror:SOURCE`, the equivalent `rvs art mirror select SOURCE`, or `--select`, changes only that format's selection; the other formats keep theirs.
+A mirror has one format. Selecting it, with `rvs art select mirror:SOURCE` or `--select`, changes only that format's selection; the other formats keep theirs.
 
 Use a mirror once without changing the saved target:
 
