@@ -94,7 +94,7 @@ The selection is kept separately for each format: pypi, npm, maven, and oci.
 - `rvs art select TARGET` selects the target for every format it has. `--format`, repeated or comma-separated, selects it only for the named formats, each of which must be enabled on the target. There is no `all` keyword.
 - Formats the target lacks, or that were not named, keep their current selection: selecting `mirror:npmjs` leaves the PyPI selection unchanged.
 - The formats are recorded when selecting. After a repository gains a format, it must be selected again to be used for that format.
-- `rvs art mirror select` and `rvs art mirror create --select` select a mirror for its one format.
+- `rvs art select mirror:SOURCE` selects a mirror for its one format. `rvs art mirror select SOURCE` (with `--custom` for `custom-mirror:NAME`) is the same selection, and `rvs art mirror create --select` selects the mirror it adds.
 - `rvs art clear` clears every format; `rvs art clear --format FORMAT` clears only the named formats.
 - Running a wrapper never changes a selection.
 
