@@ -1,7 +1,7 @@
 {
   "name": "ravenstash",
   "displayName": "Ravenstash",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Ravenstash Agent Skills: teach Claude to use the rvs CLI with your Ravenstash private PyPI, npm, Maven, container, and Helm repositories and private mirrors, with no credentials in project files. Requires rvs 0.19.0 or later.",
   "author": {
     "name": "Ravenstash",
