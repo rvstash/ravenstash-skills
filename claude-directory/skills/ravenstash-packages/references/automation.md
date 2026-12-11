@@ -65,7 +65,7 @@ publish:
 
 - Keep build and test jobs without Ravenstash access, and use separate workloads for reading and for publishing, with the publishing workload's trust pinned to a protected branch, tag, or environment.
 - Set only one of `RVS_TOKEN` and `RVS_WORKLOAD`; `rvs` stops when both are set. `RVS_AUTH=token` or `RVS_AUTH=oidc` pins the method. CI federation never falls back to a token or a stored login.
-- A refused sign-in exits with status 78 and names the fix: a missing `id-token: write` permission or `id_tokens:` block, an audience mismatch, or a trust rule that does not match. A `workload_trust_denied` error carries `details.denial_ref` (`dn_...`), which the user looks up in the workload's activity in the web app. Status 75 is temporary; retry the job rather than looping.
+- A refused sign-in exits with status 78 and names the fix: a missing `id-token: write` permission or `id_tokens:` block, an audience mismatch, or a trust rule that does not match. A `WorkloadTrustDenied` error carries `details.denial_ref` (`dn_...`), which the user looks up in the workload's activity in the web app. Status 75 is temporary; retry the job rather than looping.
 - Do not change workload trust rules or access ceilings yourself; they belong to the user in the web app.
 
 ### Access token
