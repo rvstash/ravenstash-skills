@@ -61,11 +61,11 @@ Tools that `rvs` cannot wrap (`yarn`, `bun`, `poetry`, `pipx`, `gradle`, `./grad
 
 ### Credential guard
 
-In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN`, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
+In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN` or, with `rvs` 0.22.0 or later, the CI federation variables, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
 
 ### Session state
 
-When a session starts, the hook tells Claude the local `rvs` session state: `ready`, `signed_out`, `store_locked`, `store_unreachable`, `store_read_only`, or `token_env`, or `unknown` when `rvs` is missing, older than 0.19.0, or could not tell. Claude mentions a state other than `ready` once, before the first install. Unlock a locked store in your own terminal; commands run inside Claude Code have no terminal.
+When a session starts, the hook tells Claude the local `rvs` session state: `ready`, `signed_out`, `store_locked`, `store_unreachable`, `store_read_only`, `token_env`, `ci_federation` (from `rvs` 0.22.0), or `unknown` when `rvs` is missing, older than 0.19.0, or could not tell. Claude mentions a state other than `ready` once, before the first install. Unlock a locked store in your own terminal; commands run inside Claude Code have no terminal.
 
 ### Turn it off
 
@@ -110,7 +110,7 @@ gh skill preview rvstash/ravenstash-skills ravenstash-packages
 ## Trust model
 
 - Skills use the installed `rvs` CLI and its live help as the operational contract. They do not construct direct Ravenstash API calls.
-- Skills never contain credentials. Interactive authentication remains in the browser-backed device flow; automation injects `RVS_TOKEN` from a secret manager.
+- Skills never contain credentials. Interactive authentication remains in the browser-backed device flow; automation signs in with CI federation, which stores no Ravenstash secret, or injects `RVS_TOKEN` from a secret manager.
 - A skill does not grant permission for a remote or destructive change. Exact account, target, repository format or OCI content type, and affected object must still be resolved.
 - The plugin's hook only reroutes and denies commands; it never approves one, and Ravenstash authorizes every request. The repository holds no MCP server and no authorization layer.
 - Public documentation remains authoritative for volatile product policy and availability.

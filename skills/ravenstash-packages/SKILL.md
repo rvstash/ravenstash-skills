@@ -47,7 +47,7 @@ rvs mvn --rvs-target platform/packages verify
 
 Arguments after the Ravenstash wrapper options belong to the native tool. Do not assume their output follows `rvs --json`.
 
-Without `--rvs-target`, each wrapper uses the target selected for its format: pypi for `pip`, `uv`, `twine`, and `python`; npm for `npm` and `pnpm`; maven for `mvn`. When nothing is selected for that format, an install or other read by a personal account signed in with `rvs auth login` uses the account's default mirror of the format and names it in a note on standard error. Publishing, deletion, organization accounts, and `RVS_TOKEN` automation never use it. Do not rely on that fallback when the user named a target; report the mirror named in the note when a read used it, and do not treat such a read as evidence about private packages.
+Without `--rvs-target`, each wrapper uses the target selected for its format: pypi for `pip`, `uv`, `twine`, and `python`; npm for `npm` and `pnpm`; maven for `mvn`. When nothing is selected for that format, an install or other read by a personal account signed in with `rvs auth login` uses the account's default mirror of the format and names it in a note on standard error. Publishing, deletion, organization accounts, and automation with `RVS_TOKEN` or CI federation never use it. Do not rely on that fallback when the user named a target; report the mirror named in the note when a read used it, and do not treat such a read as evidence about private packages.
 
 The wrappers must not cause a skill or agent to copy tokens into `.npmrc`, `pip.conf`, `.pypirc`, `settings.xml`, `pyproject.toml`, or `uv.toml`.
 

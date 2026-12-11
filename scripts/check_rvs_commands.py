@@ -25,8 +25,11 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 # them, with the first release that has them. They are skipped while the
 # installed rvs is older and checked like everything else from that release on,
 # so raising the pin makes them strict again. Remove an entry once the pin has
-# passed it.
-FIRST_RELEASE: dict[str, tuple[int, int, int]] = {}
+# passed it. A key is a command path without `rvs` ("auth ci") or an option.
+FIRST_RELEASE: dict[str, tuple[int, int, int]] = {
+    "auth ci": (0, 22, 0),
+    "--check": (0, 22, 0),
+}
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:
@@ -118,6 +121,11 @@ def check_invocation(arguments: list[str], skipped: set[str]) -> list[str]:
             positional.append(argument)
         options = [argument for argument in arguments if argument.startswith("--")]
         help_path = tuple(positional)
+        for length in range(2, len(help_path) + 1):
+            name = " ".join(help_path[:length])
+            if not_released(name):
+                skipped.add(f"rvs {name}")
+                return errors
 
     command_help = help_text(help_path)
     if command_help is None:

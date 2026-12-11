@@ -65,7 +65,7 @@ Create custom mirrors in the web app. The CLI can list, show, and select existin
 
 ### Default mirror
 
-When nothing is selected for pypi, npm, or maven, installs and other reads through `rvs pip`, `rvs uv`, `rvs python -m build`, `rvs npm`, `rvs pnpm`, and `rvs mvn` by a personal account signed in with `rvs auth login` use the account's default mirror of that format. `rvs` names the mirror in a note on standard error and saves nothing. It never applies to publishing or deletion, organization accounts, commands authenticated with `RVS_TOKEN`, OCI content, or `rvs art endpoint`, `rvs art native config`, and `rvs art token mint`.
+When nothing is selected for pypi, npm, or maven, installs and other reads through `rvs pip`, `rvs uv`, `rvs python -m build`, `rvs npm`, `rvs pnpm`, and `rvs mvn` by a personal account signed in with `rvs auth login` use the account's default mirror of that format. `rvs` names the mirror in a note on standard error and saves nothing. It never applies to publishing or deletion, organization accounts, commands authenticated with `RVS_TOKEN` or CI federation, OCI content, or `rvs art endpoint`, `rvs art native config`, and `rvs art token mint`.
 
 - When the user named a repository or mirror, pass it with `--rvs-target` or `--target`; do not rely on the default mirror.
 - Report the mirror named in the note as the source used. A default-mirror read does not reach a private repository, so a package missing from it says nothing about the user's private packages.
