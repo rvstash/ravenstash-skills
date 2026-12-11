@@ -24,7 +24,7 @@ Load this reference only when the request depends on Ravenstash terminology, tar
 
 An explicit target is one-shot and must not change saved selection. A saved selection remains scoped to its local profile and immutable acting-account identity, and holds one target per format: pypi, npm, maven, and oci. Selecting a target changes only the formats it has, or the formats named with `--format`; the other formats keep their selection.
 
-When nothing is selected for pypi, npm, or maven, reads by a personal account signed in interactively use that account's default mirror of the format, and `rvs` names it on standard error. That default never applies to publishing or deletion, organization accounts, `RVS_TOKEN` automation, OCI content, or address, setup, and token commands. It is a convenience for interactive reads, not a substitute for a target the user named.
+When nothing is selected for pypi, npm, or maven, reads by a personal account signed in interactively use that account's default mirror of the format, and `rvs` names it on standard error. That default never applies to publishing or deletion, organization accounts, `RVS_TOKEN` or CI federation automation, OCI content, or address, setup, and token commands. It is a convenience for interactive reads, not a substitute for a target the user named.
 
 ## Registry boundaries
 

@@ -43,6 +43,7 @@ Use the returned reference unchanged. Never reconstruct stable identifiers from 
 - Do not extract a token for `docker login`, put it in argv, or write it to the user's Docker or Helm configuration.
 - The wrapper uses a temporary native configuration while preserving unrelated registry credentials. Do not replace the user's complete native config.
 - Inspect verbose native logs before sharing them.
+- In CI, the wrappers work the same with CI federation (`RVS_WORKLOAD`, `rvs` 0.22.0 or later) or `RVS_TOKEN`: they mint a registry token from the job's sign-in and pass the native tool only that token. Name the target with `--rvs-target`, because automation has no saved selection to rely on.
 
 ## Target boundary
 

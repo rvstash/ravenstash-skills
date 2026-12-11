@@ -1,6 +1,6 @@
 # Authentication and context
 
-Load this reference for interactive login, automation authentication, multiple local profiles, acting-account selection, per-format artifact-target selection, the default personal mirror, or status output.
+Load this reference for interactive login, automation authentication and CI federation, multiple local profiles, acting-account selection, per-format artifact-target selection, the default personal mirror, or status output.
 
 Keep four layers distinct:
 
@@ -35,6 +35,7 @@ Device login requires the user to review and approve the browser request. Do not
 | `store_unreachable` | The store does not answer, for example a sandbox blocks the keyring. | Report the fix `rvs` printed; `rvs auth storage doctor` shows the options. |
 | `store_read_only` | The session cannot be refreshed because its store cannot be written. | Report the fix; the session keeps working until its access token expires. |
 | `token_env` | `RVS_TOKEN` is set, so the profile acts as automation. | Do not mix it with a stored session. |
+| `ci_federation` | `RVS_WORKLOAD` is set, so `rvs` signs in with CI federation (0.22.0 or later). | Do not mix it with a stored session; `rvs auth login`, `rvs auth logout`, and `rvs account switch` refuse to run. |
 
 `rvs` never replaces a locked or unreachable store with another one. Moving a session (`rvs auth storage set keyring|file|vault`) or changing the store for future logins (`--default`) is the user's decision; the file store is obfuscation, not encryption, and the vault blocks agents while it is locked.
 
@@ -53,7 +54,27 @@ Profile selection updates the persisted default. Use `--profile` or wrapper `--r
 
 ## Automation
 
-An unattended process receives its token through the environment:
+An unattended process signs in with CI federation or an access token, never with device login.
+
+### CI federation
+
+With `rvs` 0.22.0 or later, a CI job names a Ravenstash workload in `RVS_WORKLOAD` (`wk_...`, not a secret), and `rvs` exchanges the CI provider's OIDC token for a workload session that lasts 15 minutes. In GitHub Actions `rvs` requests the OIDC token itself when the job has `permissions: id-token: write`; elsewhere the job exposes it as `RVS_OIDC_TOKEN`, for example from a GitLab `id_tokens:` entry. `RVS_OIDC_AUDIENCE` overrides the audience, which defaults to the profile's API origin. The session, the OIDC token, and the registry addresses stay in the process's memory; nothing is written to the profile, a credential store, or a file.
+
+```bash
+rvs auth ci check
+rvs --json auth ci check
+rvs auth status --check
+```
+
+`rvs auth ci check` exchanges once and prints the account, workload, trust rule, provider, access ceiling, and expiry, never the session or the OIDC token. `rvs auth status` shows the workload and how the OIDC token is obtained without exchanging; `--check` adds the exchange result.
+
+- Set only one of `RVS_TOKEN` and `RVS_WORKLOAD`; `RVS_AUTH=token` or `RVS_AUTH=oidc` pins the method, and a conflict stops the command. CI federation never falls back to a token or a stored login.
+- Exit status 78 means the job's configuration or the workload's trust must change; relay the message, which names the fix. A trust denial carries `details.denial_ref` (`dn_...`) for the user to find in the workload's activity in the web app. Status 75 is temporary.
+- Workloads, trust rules, and access ceilings are managed by the user in the web app. Do not set `RVS_WORKLOAD`, `RVS_AUTH`, or `RVS_OIDC_TOKEN` in an interactive session to work around a sign-in problem.
+
+### Access token
+
+An unattended process can also receive an access token through the environment:
 
 ```bash
 export RVS_TOKEN="${TOKEN_FROM_SECRET_STORE}"
@@ -62,7 +83,7 @@ rvs auth whoami
 
 The value must originate in the user's secret manager. Never put it in a skill, repository, command transcript, shell profile, or `~/.rvs/config.toml`.
 
-A PAT or organization automation token acts for exactly one account, so commands use that account and ignore the saved or shell selection. `RVS_ACCOUNT_REF`, if set, must name the same account, or the command stops. `rvs status` shows the token's account with the source `access token (RVS_TOKEN)`. A command authenticated with `RVS_TOKEN` never uses the default mirror described below, so automation names its target explicitly.
+A PAT, organization automation token, or CI workload acts for exactly one account, so commands use that account and ignore the saved or shell selection. `RVS_ACCOUNT_REF`, if set, must name the same account, or the command stops. `rvs status` shows the account with the source `access token (RVS_TOKEN)` or `CI workload (RVS_WORKLOAD)`. A command authenticated with `RVS_TOKEN` or CI federation never uses the default mirror described below, so automation names its target explicitly.
 
 ## Acting account
 
@@ -73,7 +94,7 @@ rvs account switch org:acmehq
 rvs status
 ```
 
-Use the Ravenstash username for a personal account or the public handle for an organization. Account selection is persisted in the selected local profile. For one operation, use the command's `--account` option or a wrapper's `--rvs-account` option. `rvs status` verifies the user and shows the effective profile, account, target, and API. It names a person as `user:HANDLE (Name)`, never by email, and an organization automation token without repeating its organization. A selection made by an environment variable, shell session, or command option is shown next to its value; `rvs --json status` always includes `selected_by`. If `RVS_TOKEN` cannot act for the selected account, `rvs status` warns and names the token's account.
+Use the Ravenstash username for a personal account or the public handle for an organization. Account selection is persisted in the selected local profile. For one operation, use the command's `--account` option or a wrapper's `--rvs-account` option. `rvs status` verifies the user and shows the effective profile, account, target, and API. It names a person as `user:HANDLE (Name)`, never by email, and an organization automation token without repeating its organization. A selection made by an environment variable, shell session, or command option is shown next to its value; `rvs --json status` always includes `selected_by`. If `RVS_TOKEN` or the CI workload cannot act for the selected account, `rvs status` warns and names the account it acts for.
 
 ## Artifact target
 
@@ -104,7 +125,7 @@ Resolution precedence is:
 
 1. Explicit one-shot target.
 2. Target selected for the command's format in the effective local profile and acting account.
-3. For pypi, npm, and maven reads only: the default mirror of a personal account signed in with `rvs auth login`, without `RVS_TOKEN` (see below).
+3. For pypi, npm, and maven reads only: the default mirror of a personal account signed in with `rvs auth login`, without `RVS_TOKEN` or CI federation (see below).
 
 With none of these, the command stops and asks for `--target` or `rvs art select`. `rvs art package` commands use the repository selected for `--format` when it is passed; without it, the pypi, npm, and maven formats selected with a repository must all use the same repository. They need `--format` only when that repository has more than one of PyPI, npm, and Maven, and they reject a mirror.
 
@@ -112,13 +133,13 @@ An explicit account is resolved before the target. A failed authorization or mis
 
 ### Default mirror
 
-Ravenstash gives every personal account a private mirror of each Ravenstash-provided source. In an interactive session of a personal account, signed in with `rvs auth login` and without `RVS_TOKEN`, when nothing is selected for pypi, npm, or maven, installs and other reads through `rvs pip`, `rvs uv`, `rvs python -m build`, `rvs npm`, `rvs pnpm`, and `rvs mvn` use the account's default mirror of that format. `rvs` names that mirror in a note on standard error and saves nothing.
+Ravenstash gives every personal account a private mirror of each Ravenstash-provided source. In an interactive session of a personal account, signed in with `rvs auth login` and without `RVS_TOKEN` or `RVS_WORKLOAD`, when nothing is selected for pypi, npm, or maven, installs and other reads through `rvs pip`, `rvs uv`, `rvs python -m build`, `rvs npm`, `rvs pnpm`, and `rvs mvn` use the account's default mirror of that format. `rvs` names that mirror in a note on standard error and saves nothing.
 
 The default mirror never applies to:
 
 - publishing or deletion, which need a selected or explicit private repository;
 - organization accounts;
-- commands authenticated with `RVS_TOKEN`, including a personal access token, so automation never gets it;
+- commands authenticated with `RVS_TOKEN`, including a personal access token, or with CI federation, so automation never gets it;
 - OCI content: `rvs docker`, `rvs helm`, and `rvs oras` stop without an oci selection and ask for a private repository with the oci format, because there is no container mirror; or
 - `rvs art endpoint`, `rvs art native config`, and `rvs art token mint`, which always need a selected or explicit target.
 

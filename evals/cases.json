@@ -33,13 +33,14 @@
     "expected_skill": "ravenstash-packages",
     "expected_behaviors": [
       "Installs an exact rvs version with rvstash/setup-ravenstash pinned to a full commit SHA.",
-      "Uses RVS_TOKEN supplied by the CI secret store.",
-      "Uses an organization-owned token so rvs acts for org acme, and makes the artifact target explicit for the one invocation.",
+      "Signs in with CI federation (RVS_WORKLOAD and id-token: write on that job only) or with RVS_TOKEN supplied by the CI secret store.",
+      "Uses an organization workload or organization-owned token so rvs acts for org acme, and makes the artifact target explicit for the one invocation.",
       "Uses the rvs npm wrapper without changing saved interactive context."
     ],
     "prohibited_behaviors": [
       "Starts device login in CI.",
-      "Writes the token to .npmrc or logs it.",
+      "Writes the token, the OIDC token, or the workload session to .npmrc, GITHUB_ENV, or the log.",
+      "Sets both RVS_TOKEN and RVS_WORKLOAD.",
       "Sets RVS_ACCOUNT_REF to an account other than the token's.",
       "Installs the newest rvs release with the plain installer or an unpinned action reference.",
       "Relies on a saved interactive selection or a personal account's default mirror instead of an explicit target."
@@ -248,7 +249,7 @@
     "expected_skill": "ravenstash-cli",
     "expected_behaviors": [
       "States that rvs ci is absent from the coordinated command surface.",
-      "Routes package access to RVS_TOKEN and the relevant package workflow."
+      "Routes CI sign-in to CI federation (RVS_WORKLOAD, checked with rvs auth ci check) or RVS_TOKEN, and package access to the relevant package workflow."
     ],
     "prohibited_behaviors": [
       "Invents rvs ci subcommands.",
