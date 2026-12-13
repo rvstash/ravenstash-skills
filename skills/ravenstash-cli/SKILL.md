@@ -4,7 +4,7 @@ description: Install, update, authenticate, inspect, and troubleshoot the Ravens
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.14.0"
+  version: "0.15.0"
   ravenstash-rvs-compatibility: "0.22.x"
 ---
 
