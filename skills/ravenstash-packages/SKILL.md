@@ -1,6 +1,6 @@
 ---
 name: ravenstash-packages
-description: Use Ravenstash private PyPI, npm, and Maven repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
+description: Use Ravenstash private PyPI, npm, and Maven repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, dependency audits of npm and PyPI projects, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
 license: MIT
 metadata:
   author: Ravenstash
@@ -62,6 +62,22 @@ Run dependency installs, and commands that fetch packages before they run code, 
 ## Blocks, quarantine, and age holds
 
 Ravenstash withholds known malware, a repository's policy can quarantine a version, and a minimum release age holds back brand-new releases. When an install fails for one of these reasons, report the package, version, and reason that `rvs` or the native tool printed, and stop. Never get around it with another index or registry (`--index-url`, `--extra-index-url`, `--default-index`, `--registry`), a direct download URL, another mirror, or the native tool without `rvs`. The user decides what happens next; you may suggest an earlier version that resolves, and change a requirement only when the user agrees.
+
+## Dependency audits
+
+`rvs art audit` only reads. It checks the exact npm and PyPI versions a project uses, from its lockfiles, an installed environment (`--env`, `--python`), or a CycloneDX SBOM (`--sbom`), against the repository or mirror selected for each format. It never resolves version ranges, installs anything, or runs package code, and it sends only package names and versions.
+
+```bash
+rvs art audit
+rvs art audit --target platform/packages --fail-on high
+rvs --json art audit
+```
+
+- Audit against the repository or mirror the project installs from. `rvs art audit` never uses the default mirror: a format with nothing selected stops the audit. When the user did not name a target, ask, and pass the answer with `--target` instead of saving it with `rvs art select`. A mirror given with `--target` applies only to its own format.
+- Exit status 1 means findings at or above `--fail-on` (`critical`, `high`, `moderate`, `low`, `blocked`, or `none`); 2 means a format could not be audited. Report both; neither is an error to retry.
+- Report what the audit did not check: packages the target does not serve, requirements without an exact pin, dependencies from Git, a URL, or a local path, and checks that are still running, incomplete, or not included in the account's plan. Many packages not served usually means the project installs from somewhere else.
+- A `blocked` decision means the repository withholds that version; follow [Blocks, quarantine, and age holds](#blocks-quarantine-and-age-holds). Suggest a fixed version the audit lists, and change a lockfile or requirement only when the user agrees.
+- `rvs npm audit` runs npm's own audit through the npm target and only reads. `rvs npm audit fix` changes the lockfile and `node_modules`: run it only when the user asks.
 
 ## Plan limits
 
