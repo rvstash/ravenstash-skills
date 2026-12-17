@@ -15,6 +15,18 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
     version: "0.23.1"
 ```
 
+In GitLab CI on GitLab.com, include the `ravenstash/setup-ravenstash` CI/CD component pinned to a release, and extend its `.rvs` job template. Its `version` input is required and exact:
+
+```yaml
+include:
+  - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
+    inputs:
+      version: "0.23.1"
+
+publish:
+  extends: .rvs
+```
+
 On other CI systems, follow the [CI instructions](https://docs.ravenstash.com/ci/overview/), which install one exact `rvs` version in a user-local directory. Do not use the interactive installer in CI: on Debian-family systems it configures APT, which follows the newest release.
 
 ## Authentication
@@ -26,7 +38,7 @@ A job signs in one of two ways. Prefer CI federation where the CI provider issue
 The job names a Ravenstash workload (`wk_...`) in `RVS_WORKLOAD`, and `rvs` exchanges the CI provider's OIDC token for a workload session that lasts 15 minutes. No long-lived Ravenstash secret lives in CI. The workload's trust rules, managed by the user in the Ravenstash web app, decide which repositories, branches, tags, and environments may sign in; its access ceiling limits what the session can do. The workload reference is not a secret.
 
 - GitHub Actions: give only the job that needs Ravenstash `permissions: id-token: write`. `rvs` requests the OIDC token itself; pull requests from forks never get one.
-- GitLab CI: declare an `id_tokens:` entry named `RVS_OIDC_TOKEN` whose `aud` is the Ravenstash API origin, for example `https://api.ravenstash.com`.
+- GitLab CI: the `setup-ravenstash` component with `auth: oidc` declares an `id_tokens:` entry named `RVS_OIDC_TOKEN` whose `aud` is the Ravenstash API origin, `https://api.ravenstash.com`. Without the component, declare it yourself.
 - Other providers: expose the provider's OIDC token as `RVS_OIDC_TOKEN`.
 
 In GitHub Actions, with `rvs` installed as above:
@@ -46,18 +58,20 @@ publish:
     - run: rvs uv --rvs-target platform/packages --rvs-yes publish dist/*
 ```
 
-In GitLab CI:
+In GitLab CI, the component sets `RVS_WORKLOAD` and runs `rvs auth ci check` before the job's script:
 
 ```yaml
+include:
+  - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
+    inputs:
+      version: "0.23.1"
+      auth: oidc
+      workload: wk_EXAMPLE
+
 publish:
+  extends: .rvs
   environment: ravenstash-publish
-  id_tokens:
-    RVS_OIDC_TOKEN:
-      aud: https://api.ravenstash.com
-  variables:
-    RVS_WORKLOAD: wk_EXAMPLE
   script:
-    - rvs auth ci check
     - rvs uv --rvs-target platform/packages --rvs-yes publish dist/*
 ```
 

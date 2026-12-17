@@ -58,7 +58,7 @@ An unattended process signs in with CI federation or an access token, never with
 
 ### CI federation
 
-With `rvs` 0.22.0 or later, a CI job names a Ravenstash workload in `RVS_WORKLOAD` (`wk_...`, not a secret), and `rvs` exchanges the CI provider's OIDC token for a workload session that lasts 15 minutes. In GitHub Actions `rvs` requests the OIDC token itself when the job has `permissions: id-token: write`; elsewhere the job exposes it as `RVS_OIDC_TOKEN`, for example from a GitLab `id_tokens:` entry. `RVS_OIDC_AUDIENCE` overrides the audience, which defaults to the profile's API origin. The session, the OIDC token, and the registry addresses stay in the process's memory; nothing is written to the profile, a credential store, or a file.
+With `rvs` 0.22.0 or later, a CI job names a Ravenstash workload in `RVS_WORKLOAD` (`wk_...`, not a secret), and `rvs` exchanges the CI provider's OIDC token for a workload session that lasts 15 minutes. In GitHub Actions `rvs` requests the OIDC token itself when the job has `permissions: id-token: write`; elsewhere the job exposes it as `RVS_OIDC_TOKEN`, for example from a GitLab `id_tokens:` entry, which the `ravenstash/setup-ravenstash` GitLab component declares. `RVS_OIDC_AUDIENCE` overrides the audience, which defaults to the profile's API origin. The session, the OIDC token, and the registry addresses stay in the process's memory; nothing is written to the profile, a credential store, or a file.
 
 ```bash
 rvs auth ci check
