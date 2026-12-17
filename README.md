@@ -2,7 +2,7 @@
 
 Official Agent Skills for Ravenstash products and the `rvs` developer CLI, and the Ravenstash plugin for Claude Code. This repository contains the portable workflows, their behavioral evals, and the plugin's hook.
 
-The 0.16 skill source targets the `rvs` 0.24.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's install hook needs `rvs` 0.19.0 or later. Installed CLI help remains the execution authority.
+The 0.16 skill source targets the `rvs` 0.24.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's hook needs `rvs` 0.24.0 or later. Installed CLI help remains the execution authority.
 
 The skills follow the [Agent Skills specification](https://agentskills.io/) and are designed for Codex, GitHub Copilot, Claude Code, Cursor, and other compatible agents. They teach product-specific decisions and safety boundaries; current facts and complete command references remain in the [Ravenstash documentation](https://docs.ravenstash.com/).
 
@@ -26,7 +26,7 @@ A private mirror lets you install from PyPI, npm, and Maven Central through Rave
 
 ### Requirements
 
-- `rvs` 0.19.0 or later on `PATH`, signed in with `rvs auth login`. Check with `rvs --version` and `rvs auth status`.
+- `rvs` 0.24.0 or later on `PATH`, signed in with `rvs auth login`. Check with `rvs --version` and `rvs auth status`.
 - Claude Code 2.1.275 or later on macOS, Linux, WSL, or Windows. On Windows the hook runs in Git Bash, which Claude Code's Bash tool already needs.
 
 ### Install
@@ -62,7 +62,7 @@ Tools that `rvs` cannot wrap (`yarn`, `bun`, `poetry`, `pipx`, `gradle`, `./grad
 
 ### Credential guard
 
-In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN` or, with `rvs` 0.22.0 or later, the CI federation variables, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
+In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN` or, with `rvs` 0.22.0 or later, the CI federation variables, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. With `rvs` 0.24.0 or later it also denies `git credential fill` for a Ravenstash Git host, running `git-credential-rvs` directly, a Ravenstash token in a command or remote URL, and git traces with redaction turned off, and it suggests `rvs auth setup-git` when git cannot sign in to a Ravenstash Git host. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
 
 ### Session state
 

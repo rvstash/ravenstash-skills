@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -19,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = ROOT / "hooks" / "rvs-hook.sh"
+# The minimum rvs that the shim's warnings name.
+MIN_RVS = re.search(r"(?m)^MIN_RVS_VERSION=(\S+)$", HOOK.read_text("utf-8")).group(1)
 # HOOK_TEST_SHELL runs the shim under another POSIX shell, such as bash or dash.
 SH = os.environ.get("HOOK_TEST_SHELL") or shutil.which("sh") or "/bin/sh"
 # Only these tools are visible to the shim, so a real rvs on the developer's
@@ -140,7 +143,14 @@ class HookShimTest(unittest.TestCase):
 
     def test_command_without_keyword_does_not_call_rvs(self) -> None:
         self.install_rvs(0, stdout=DENY)
-        for command in ("ls -la", "git status", "make test", "cat README.md"):
+        for command in (
+            "ls -la",
+            "git status",
+            "make test",
+            "cat README.md",
+            "git commit -am 'Fix the README'",
+            "git push -u origin HEAD",
+        ):
             with self.subTest(command=command):
                 result = self.run_hook(pre_tool_use(command))
                 self.assertEqual(result.returncode, 0)
@@ -186,6 +196,11 @@ class HookShimTest(unittest.TestCase):
             "printenv RVS_TOKEN",
             "PIP.EXE install requests",
             "Npm ci",
+            "git push https://git.rvsta.sh/acme/widget.git HEAD",
+            "printf 'protocol=https\\nhost=git.example\\n\\n' | git credential fill",
+            "git-credential-rvs get",
+            "GIT_TRACE=1 GIT_TRACE_REDACT=0 git fetch",
+            "GIT_TRACE_CURL=1 git fetch",
         ]
         for command in commands:
             self.run_hook(pre_tool_use(command))
@@ -197,14 +212,14 @@ class HookShimTest(unittest.TestCase):
         result = self.run_hook(pre_tool_use("pip install requests"))
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
-        self.assert_one_warning(result, "rvs was not found", "0.19.0")
+        self.assert_one_warning(result, "rvs was not found", MIN_RVS)
 
     def test_rvs_too_old_warns_once(self) -> None:
         self.install_rvs(2, stderr=TYPER_USAGE_ERROR)
         result = self.run_hook(pre_tool_use("pip install requests"))
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
-        warning = self.assert_one_warning(result, "Update rvs to 0.19.0 or later")
+        warning = self.assert_one_warning(result, f"Update rvs to {MIN_RVS} or later")
         self.assertNotIn("No such command", warning)
         self.assertEqual(self.rvs_calls(), ["integration claude-code hook"])
 
@@ -213,7 +228,7 @@ class HookShimTest(unittest.TestCase):
         result = self.run_hook(pre_tool_use("npm install"))
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
-        self.assert_one_warning(result, "0.19.0")
+        self.assert_one_warning(result, MIN_RVS)
 
     def test_rvs_failure_warns_once_without_its_output(self) -> None:
         self.install_rvs(1, stdout=DENY, stderr="Traceback (most recent call last):\nboom\n")
@@ -221,7 +236,7 @@ class HookShimTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout, b"")
         warning = self.assert_one_warning(result, "exit status 1")
-        self.assertNotIn("0.19.0", warning)
+        self.assertNotIn(MIN_RVS, warning)
 
     # Decisions pass through
 
@@ -270,14 +285,14 @@ class HookShimTest(unittest.TestCase):
 
     def test_session_start_without_rvs_reports_unknown(self) -> None:
         result = self.run_hook(session_start())
-        self.assert_session_unknown(result, "rvs 0.19.0 or later")
+        self.assert_session_unknown(result, f"rvs {MIN_RVS} or later")
         self.assert_one_warning(result, "session state is unknown")
 
     def test_session_start_with_old_rvs_reports_unknown(self) -> None:
         self.install_rvs(2, stderr=TYPER_USAGE_ERROR)
         result = self.run_hook(session_start())
-        self.assert_session_unknown(result, "rvs 0.19.0 or later")
-        self.assert_one_warning(result, "0.19.0")
+        self.assert_session_unknown(result, f"rvs {MIN_RVS} or later")
+        self.assert_one_warning(result, MIN_RVS)
 
     def test_session_start_with_failing_rvs_reports_unknown(self) -> None:
         self.install_rvs(1)

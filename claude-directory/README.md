@@ -16,7 +16,7 @@ With the skills, Claude runs package installs through the matching `rvs` wrapper
 
 ## Requirements
 
-- The `rvs` CLI, 0.19.0 or later, signed in to your Ravenstash account. Follow the [installation guide](https://docs.ravenstash.com/cli/overview/?utm_source=claude-plugin&utm_medium=directory).
+- The `rvs` CLI, 0.24.0 or later, signed in to your Ravenstash account. Follow the [installation guide](https://docs.ravenstash.com/cli/overview/?utm_source=claude-plugin&utm_medium=directory).
 - A Ravenstash account. A free personal account installs through a protected mirror; [create one](https://app.ravenstash.com/register?utm_source=claude-plugin&utm_medium=directory) if you do not have one.
 - A shell where Claude can run `rvs`, such as Claude Code on your machine.
 

@@ -3,8 +3,9 @@
 #
 # This shim only decides whether to call rvs. Every routing decision, the
 # credential guard, and the session-state report come from
-# `rvs integration claude-code hook` (rvs 0.19.0 or later), which reads the
-# hook input on stdin and prints the hook decision on stdout.
+# `rvs integration claude-code hook`, which reads the hook input on stdin and
+# prints the hook decision on stdout. rvs 0.19.0 added it; the guard for Git
+# credentials needs MIN_RVS_VERSION.
 #
 # The shim:
 # - reads the hook input once;
@@ -12,19 +13,21 @@
 #   keywords rvs acts on, which saves the rvs start-up on most commands;
 # - passes the rvs decision through unchanged when rvs exits 0;
 # - never exits 2, which Claude Code treats as "block": a missing rvs, an rvs
-#   older than 0.19.0, or any rvs failure becomes one warning on standard error
-#   and no decision.
+#   without that command, or any rvs failure becomes one warning on standard
+#   error and no decision.
 #
 # It reads no credential, makes no network call, and stores nothing.
 
-MIN_RVS_VERSION=0.19.0
+MIN_RVS_VERSION=0.24.0
 
 # Install and launcher keywords, then the credential-guard keywords, in lower
 # case: the command is lowercased before the search, as rvs compares tool names
 # without case (`PIP.EXE` on Windows). A command without any of them cannot get
-# a decision from rvs.
+# a decision from rvs. `rvs` also matches the Ravenstash Git hosts and Git
+# tokens; `credential` matches `git credential` and the rvs credential files,
+# and `git_trace` the git trace variables.
 KEYWORDS="pip uv npm npx pnpm pnpx yarn bun poetry pipx mvn gradle build
-rvs ravenstash credentials. netrc pass secret-tool security"
+rvs ravenstash credential git_trace netrc pass secret-tool security"
 
 warn() {
     printf 'Ravenstash plugin: %s\n' "$1" >&2
