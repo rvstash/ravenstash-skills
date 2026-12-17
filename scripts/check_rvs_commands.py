@@ -26,7 +26,12 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 # installed rvs is older and checked like everything else from that release on,
 # so raising the pin makes them strict again. Remove an entry once the pin has
 # passed it. A key is a command path without `rvs` ("auth ci") or an option.
-FIRST_RELEASE: dict[str, tuple[int, int, int]] = {}
+FIRST_RELEASE: dict[str, tuple[int, int, int]] = {
+    "code": (0, 24, 0),
+    "auth setup-git": (0, 24, 0),
+    "ssh-key": (0, 24, 0),
+    "gpg-key": (0, 24, 0),
+}
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:

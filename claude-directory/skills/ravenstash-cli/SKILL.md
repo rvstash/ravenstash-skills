@@ -1,11 +1,11 @@
 ---
 name: ravenstash-cli
-description: Install, update, authenticate, inspect, and troubleshoot the Ravenstash rvs CLI, including local profiles, acting accounts, artifact targets, shell integration, structured output, and managed Python, Node.js, or Java runtimes. Use for rvs setup and local CLI context; use a registry workflow skill for package or OCI operations.
+description: Install, update, authenticate, inspect, and troubleshoot the Ravenstash rvs CLI, including local profiles, acting accounts, artifact targets, git sign-in setup with rvs auth setup-git, SSH and GPG keys, shell integration, structured output, and managed Python, Node.js, or Java runtimes. Use for rvs setup and local CLI context; use a registry workflow skill for package or OCI operations and ravenstash-code for Git repositories.
 license: MIT
 metadata:
   author: Ravenstash
   version: "0.16.2"
-  ravenstash-rvs-compatibility: "0.23.x"
+  ravenstash-rvs-compatibility: "0.24.x"
 ---
 
 # Ravenstash CLI
@@ -15,7 +15,7 @@ Use `rvs` for Ravenstash login, local context, repository discovery, and tempora
 ## Preflight
 
 1. Check for the CLI with `command -v rvs`.
-2. If present, run `rvs --version`. This source targets the `0.23.x` releases and was verified against `v0.23.0`; if the installed command differs, use its help and current release notes rather than forcing these examples.
+2. If present, run `rvs --version`. This source targets the `0.24.x` releases and was verified against `v0.24.0`; if the installed command differs, use its help and current release notes rather than forcing these examples.
 3. Discover exact syntax with `rvs --help` and `rvs <group> --help`. Never guess a subcommand or option.
 4. Before authenticated work, inspect `rvs auth status` and `rvs status`, which verifies the signed-in user and shows the profile, acting account, API, and one target line per format: the selected repository or mirror, the default mirror used automatically, or `not selected`. For package work, use `rvs art status` as needed. Both status commands only read.
 
@@ -53,6 +53,22 @@ Ravenstash commands emit one JSON result. Output from native passthrough tools r
 - If a selector is ambiguous, stop and present the stable choices. Never choose by name similarity.
 - Runtime shell shims change a startup file and require user intent.
 
+## Git sign-in and keys
+
+These commands set up plain git for Ravenstash Code Git repositories; use `ravenstash-code` for the Git workflow itself.
+
+```bash
+rvs auth setup-git
+rvs ssh-key add ~/.ssh/id_ed25519.pub
+rvs gpg-key list
+rvs code config set git_protocol ssh
+```
+
+- `rvs auth setup-git` writes three entries for each Ravenstash Git host of the profile in the global git configuration, so git gets a short-lived token from `rvs` for each Git repository, never written to disk. It needs no sign-in. Offer it and run it only when the user agrees; `--unset` removes exactly those entries, and `--profile` uses another profile.
+- `rvs ssh-key add|list|delete` manages the user's SSH public keys for Git over SSH (`--type authentication`, the default) and for signing (`signing` or `both`). `rvs gpg-key add|list|delete` manages GPG public keys for signing. Adding a key needs a recent `rvs auth login`; `RVS_TOKEN` and CI sessions cannot add keys. Never read or print a private key, and add or delete keys only when asked.
+- `rvs code config set git_protocol https|ssh` chooses the clone URLs `rvs code` uses, for every profile; `rvs code config get git_protocol` reads it. Change it only when asked.
+- Never run `git credential fill`, `git credential approve`, or `git-credential-rvs` yourself, or put a token in a remote URL: git runs the helper itself.
+
 ## Plan usage and limits
 
 - `rvs art usage` only reads. It shows the acting account's artifact reads this period against the monthly allowance with the UTC date reads reset, storage used against the storage limit (split into private packages and images and remote cache when Ravenstash reports it), and the billing link when a limit is reached. Use `--account` for another account and `rvs --json art usage` for structured output. Organization members who are not owners or administrators get an error naming who can read usage; relay it.
@@ -60,7 +76,7 @@ Ravenstash commands emit one JSON result. Output from native passthrough tools r
 
 ## Unsupported groups
 
-Use `rvs art`, including its `repo` subgroup. The duplicate `artifacts` spelling, top-level `repo`, and `ci` group are absent. CI package access uses an automation token and the documented package-manager or `rvs` workflow.
+Use `rvs art`, including its `repo` subgroup, for package repositories, and `rvs code repo` for Git repositories. The duplicate `artifacts` spelling, top-level `repo`, and `ci` group are absent. CI package access uses an automation token and the documented package-manager or `rvs` workflow.
 
 ## Completion
 

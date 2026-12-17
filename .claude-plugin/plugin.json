@@ -28,6 +28,7 @@
     "hosts": [
       "api.ravenstash.com",
       "*.rvsta.sh",
+      "git.ravenstash.com",
       "*.r2.cloudflarestorage.com",
       "docs.ravenstash.com"
     ]

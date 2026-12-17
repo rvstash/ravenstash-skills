@@ -2,7 +2,7 @@
 
 Official Agent Skills for Ravenstash products and the `rvs` developer CLI, and the Ravenstash plugin for Claude Code. This repository contains the portable workflows, their behavioral evals, and the plugin's hook.
 
-The 0.16 skill source targets the `rvs` 0.23.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's install hook needs `rvs` 0.19.0 or later. Installed CLI help remains the execution authority.
+The 0.16 skill source targets the `rvs` 0.24.x compatibility channel declared in each skill's `ravenstash-rvs-compatibility` metadata. The Claude Code plugin's install hook needs `rvs` 0.19.0 or later. Installed CLI help remains the execution authority.
 
 The skills follow the [Agent Skills specification](https://agentskills.io/) and are designed for Codex, GitHub Copilot, Claude Code, Cursor, and other compatible agents. They teach product-specific decisions and safety boundaries; current facts and complete command references remain in the [Ravenstash documentation](https://docs.ravenstash.com/).
 
@@ -14,12 +14,13 @@ The skills follow the [Agent Skills specification](https://agentskills.io/) and 
 | `ravenstash-cli` | Installation, updates, local profiles, acting accounts, targets, structured output, runtimes, and troubleshooting |
 | `ravenstash-packages` | PyPI, npm, and Maven repositories, private mirrors, lifecycle operations, publishing, installs, and automation |
 | `ravenstash-oci` | Container images and Helm charts in one OCI repository format through Docker, Helm, ORAS, and `rvs` wrappers |
+| `ravenstash-code` | Ravenstash Code, Git hosting in private beta: git sign-in, plain git, and the `rvs code` commands |
 
-Install all four. Each workflow skill is self-contained, while `ravenstash` provides the common router for broad requests.
+Install all five. Each workflow skill is self-contained, while `ravenstash` provides the common router for broad requests.
 
 ## Claude Code plugin
 
-AI coding agents run `pip install`, `uv add`, and `npm install` on their own, and they do not remember to put `rvs` in front. The `ravenstash` plugin adds a hook that checks each command Claude Code runs in its Bash tool and sends the PyPI, npm, and Maven installs among them through the matching `rvs` wrapper. The install then uses your Ravenstash private mirror or repository, and `rvs` exchanges short-lived credentials for that exact target, so nothing lives in your project files. The plugin also includes the four skills above, so Claude knows how to recover when `rvs` reports a problem.
+AI coding agents run `pip install`, `uv add`, and `npm install` on their own, and they do not remember to put `rvs` in front. The `ravenstash` plugin adds a hook that checks each command Claude Code runs in its Bash tool and sends the PyPI, npm, and Maven installs among them through the matching `rvs` wrapper. The install then uses your Ravenstash private mirror or repository, and `rvs` exchanges short-lived credentials for that exact target, so nothing lives in your project files. The plugin also includes the five skills above, so Claude knows how to recover when `rvs` reports a problem.
 
 A private mirror lets you install from PyPI, npm, and Maven Central through Ravenstash: it scans what it caches, matches it against advisories, withholds known malware, and holds back brand-new releases. A free personal account installs through a protected mirror with `rvs`; [create a free account](https://app.ravenstash.com/register?utm_source=claude-plugin&utm_medium=integration) if you do not have one. Known-malware blocking catches known malware, not every malicious package.
 
@@ -78,11 +79,11 @@ Disable the plugin with `/plugin disable ravenstash`, or set `artifacts_install_
 - Code that a wrapped command runs, including npm lifecycle scripts and Python source builds during an install, can see the wrapper's short-lived read credential while it runs.
 - Protection is limited to PyPI, npm, and Maven. Other agents can use the skills, but the hook works only in Claude Code.
 
-The hook is local: it makes no network call, reads no credential, and stores or sends no command text. The `rvs` commands it sends installs to connect to Ravenstash: `api.ravenstash.com`, hosts ending in `.rvsta.sh`, and, for large downloads, storage hosts ending in `.r2.cloudflarestorage.com`; the skills link to `docs.ravenstash.com`. `plugin.json` lists these hosts under `network.hosts`. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
+The hook is local: it makes no network call, reads no credential, and stores or sends no command text. The `rvs` commands it sends installs to connect to Ravenstash: `api.ravenstash.com`, hosts ending in `.rvsta.sh`, and, for large downloads, storage hosts ending in `.r2.cloudflarestorage.com`; git connects to the Ravenstash Git hosts `git.rvsta.sh` and `git.ravenstash.com`; the skills link to `docs.ravenstash.com`. `plugin.json` lists these hosts under `network.hosts`. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
 
 ### Anthropic's plugin directory
 
-`claude-directory/` is the version submitted to Anthropic's plugin directory: the four skills without the hook, because the directory accepts hooks only from Verified organizations. It is generated from this repository's `skills/`; edit the skills here, not there.
+`claude-directory/` is the version submitted to Anthropic's plugin directory: the five skills without the hook, because the directory accepts hooks only from Verified organizations. It is generated from this repository's `skills/`; edit the skills here, not there.
 
 ## Install the skills in other agents
 
@@ -99,6 +100,7 @@ gh skill install rvstash/ravenstash-skills ravenstash --agent codex --scope user
 gh skill install rvstash/ravenstash-skills ravenstash-cli --agent codex --scope user
 gh skill install rvstash/ravenstash-skills ravenstash-packages --agent codex --scope user
 gh skill install rvstash/ravenstash-skills ravenstash-oci --agent codex --scope user
+gh skill install rvstash/ravenstash-skills ravenstash-code --agent codex --scope user
 ```
 
 Change `--agent codex` or `--scope user` for another supported client or a project-local installation. Preview a skill before installing it:
@@ -126,7 +128,7 @@ The validator checks Agent Skills metadata, local reference links, Codex UI meta
 
 ### Plugin evals
 
-`evals/claude-code/` holds `claude plugin eval` cases that compare Claude with and without the plugin. Every run is a real model call on your account, so they are not part of CI. The cases tagged `hook` need `rvs` 0.19.0 or later on `PATH`; the eval home has no `rvs` session, so `rvs` reports `signed_out`, which some cases rely on. Shell commands run in Claude Code's sandbox (on Linux, install `bubblewrap` and `socat`), and the project cases need `uv`, `npm`, and `yarn`.
+`evals/claude-code/` holds `claude plugin eval` cases that compare Claude with and without the plugin. Every run is a real model call on your account, so they are not part of CI. The cases tagged `hook` need `rvs` 0.19.0 or later on `PATH`, and those tagged `code` need `rvs` 0.24.0 or later; the eval home has no `rvs` session, so `rvs` reports `signed_out`, which some cases rely on. Shell commands run in Claude Code's sandbox (on Linux, install `bubblewrap` and `socat`), and the project cases need `uv`, `npm`, `yarn`, and `git`.
 
 ```bash
 claude plugin eval . --scaffold --no-publish --allow-tools Bash

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ravenstash Code"
+  short_description: "Use Ravenstash Git repositories with git and rvs code."
+  default_prompt: "Use $ravenstash-code to complete this Ravenstash Code Git workflow safely."

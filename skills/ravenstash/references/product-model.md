@@ -10,6 +10,7 @@ Load this reference only when the request depends on Ravenstash terminology, tar
 - A namespace is an account-owned cross-product naming and organization-member permission boundary.
 - A repository is a private logical content namespace that can enable one or more formats.
 - A repository lane is one format inside a repository: PyPI, npm, Maven, or OCI. Container images and Helm charts share the OCI lane and are classified by their manifests.
+- A Git repository is a Ravenstash Code resource, separate from package repositories. `rvs code` names it `namespace/repository`, a stable `in/cr_...` or `gn/cr_...` reference, or a clone URL on a Ravenstash Git host. `cr_` references are never artifact targets.
 - A private mirror is an account-scoped, read-only PyPI, npm, or Maven access surface backed by an official or custom remote cache. It is not a private repository and cannot accept publishing.
 - Every personal account has a private mirror of each Ravenstash-provided source, created by Ravenstash. A mirror the user deleted is not recreated automatically.
 
@@ -35,4 +36,4 @@ When nothing is selected for pypi, npm, or maven, reads by a personal account si
 
 ## Availability floor for these skills
 
-These sources target the `rvs` 0.23.x line and were verified against `v0.23.0`. `rvs art repo` manages repositories for packages, container images, and Helm charts. `rvs art usage` shows an account's artifact reads and storage against its plan limits, and `rvs art audit` audits a project's npm and PyPI dependencies against a repository or mirror. Top-level `rvs repo`, `rvs artifacts`, and `rvs ci` are absent. Repository rename and deletion, upstream changes, mirror age changes and deletion, and whole-package deletion are web-app-only. Check current public documentation before making broader product-availability claims.
+These sources target the `rvs` 0.24.x line and were verified against `v0.24.0`. `rvs art repo` manages repositories for packages, container images, and Helm charts. `rvs code` works with the Git repositories of Ravenstash Code, a private beta: accounts without access get `CodeBetaAccessRequired`. `rvs art usage` shows an account's artifact reads and storage against its plan limits, and `rvs art audit` audits a project's npm and PyPI dependencies against a repository or mirror. Top-level `rvs repo`, `rvs artifacts`, and `rvs ci` are absent. Package-repository rename and deletion, upstream changes, mirror age changes and deletion, and whole-package deletion are web-app-only. Check current public documentation before making broader product-availability claims.
