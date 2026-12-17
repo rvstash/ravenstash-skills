@@ -4,7 +4,7 @@ description: Use Ravenstash private OCI repositories for container images and He
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.16.2"
+  version: "0.17.0"
   ravenstash-rvs-compatibility: "0.24.x"
 ---
 
