@@ -4,7 +4,7 @@ description: Route Ravenstash product requests to the correct supported surface 
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.16.1"
+  version: "0.16.2"
   ravenstash-rvs-compatibility: "0.23.x"
 ---
 

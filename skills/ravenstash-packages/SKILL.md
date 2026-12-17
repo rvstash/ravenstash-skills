@@ -4,7 +4,7 @@ description: Use Ravenstash private PyPI, npm, and Maven repositories and read-o
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.16.1"
+  version: "0.16.2"
   ravenstash-rvs-compatibility: "0.23.x"
 ---
 
