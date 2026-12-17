@@ -48,6 +48,6 @@ jobs:
       - name: Set up the verified CLI release
         uses: rvstash/setup-ravenstash@4b2e4332c29a9e4a8d21e01c24f2d6c8174c67c1 # v0.3.1
         with:
-          version: "0.23.1"
+          version: "0.24.0"
       - name: Check rvs commands and options in skill examples
         run: python3 scripts/check_rvs_commands.py

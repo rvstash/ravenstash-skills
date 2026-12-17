@@ -12,7 +12,7 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
 - name: Set up Ravenstash CLI
   uses: rvstash/setup-ravenstash@4b2e4332c29a9e4a8d21e01c24f2d6c8174c67c1 # v0.3.1
   with:
-    version: "0.23.1"
+    version: "0.24.0"
 ```
 
 In GitLab CI on GitLab.com, include the `ravenstash/setup-ravenstash` CI/CD component pinned to a release, and extend its `.rvs` job template. Its `version` input is required and exact:
@@ -21,7 +21,7 @@ In GitLab CI on GitLab.com, include the `ravenstash/setup-ravenstash` CI/CD comp
 include:
   - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
     inputs:
-      version: "0.23.1"
+      version: "0.24.0"
 
 publish:
   extends: .rvs
@@ -64,7 +64,7 @@ In GitLab CI, the component sets `RVS_WORKLOAD` and runs `rvs auth ci check` bef
 include:
   - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
     inputs:
-      version: "0.23.1"
+      version: "0.24.0"
       auth: oidc
       workload: wk_EXAMPLE
 
