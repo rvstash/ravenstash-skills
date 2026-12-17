@@ -10,7 +10,7 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
 
 ```yaml
 - name: Set up Ravenstash CLI
-  uses: rvstash/setup-ravenstash@03d448ca9ed3b943d49de89778840e11570ee7c8 # v0.3.0
+  uses: rvstash/setup-ravenstash@4b2e4332c29a9e4a8d21e01c24f2d6c8174c67c1 # v0.3.1
   with:
     version: "0.23.1"
 ```
