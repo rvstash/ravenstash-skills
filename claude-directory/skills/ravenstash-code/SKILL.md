@@ -14,7 +14,7 @@ Ravenstash Code is Git hosting, in private beta. Plain `git` clones, fetches, an
 
 ## Preflight
 
-1. Run `rvs --version`. `rvs code` needs 0.24.0 or later. Check `rvs code <group> <command> --help` before using a `gh` option, because some are absent.
+1. Run `rvs --version`. `rvs code` needs the first stable `rvs` release that includes it, which is not out yet; when `rvs code --help` fails, tell the user instead of working around it. Check `rvs code <group> <command> --help` before using a `gh` option, because some are absent.
 2. Check `rvs auth status` before authenticated work.
 3. Resolve the Git repository. In a checkout, `rvs code` uses the remote on a Ravenstash Git host (`git remote -v`): `origin`, otherwise the only one. Outside a checkout, or for another Git repository, pass `-R NAMESPACE/REPO`, a stable `in/cr_...` or `gn/cr_...` reference, or a clone URL.
 4. `NAMESPACE/REPO` is looked up in the selected account, otherwise in every account the user belongs to. On `RepositoryTargetAmbiguous` (several matches) or `AmbiguousRepository` (several Ravenstash remotes, exit 2), ask the user which one, then pass the stable reference the error lists. Never pick by name similarity. Pass `--account` only when the user names an account.

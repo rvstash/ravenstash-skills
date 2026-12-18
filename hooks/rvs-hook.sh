@@ -4,8 +4,8 @@
 # This shim only decides whether to call rvs. Every routing decision, the
 # credential guard, and the session-state report come from
 # `rvs integration claude-code hook`, which reads the hook input on stdin and
-# prints the hook decision on stdout. rvs 0.19.0 added it; the guard for Git
-# credentials needs MIN_RVS_VERSION.
+# prints the hook decision on stdout. rvs 0.19.0 added it. Its guard for Git
+# credentials comes with the first stable rvs release that includes rvs code.
 #
 # The shim:
 # - reads the hook input once;

@@ -26,12 +26,10 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 # installed rvs is older and checked like everything else from that release on,
 # so raising the pin makes them strict again. Remove an entry once the pin has
 # passed it. A key is a command path without `rvs` ("auth ci") or an option.
-FIRST_RELEASE: dict[str, tuple[int, int, int]] = {
-    "code": (0, 24, 0),
-    "auth setup-git": (0, 24, 0),
-    "ssh-key": (0, 24, 0),
-    "gpg-key": (0, 24, 0),
-}
+FIRST_RELEASE: dict[str, tuple[int, int, int]] = {}
+# Commands that no stable rvs release has yet, such as Ravenstash Code's: they
+# are always skipped. Move each to FIRST_RELEASE with its release when it ships.
+UNRELEASED: frozenset[str] = frozenset({"code", "auth setup-git", "ssh-key", "gpg-key"})
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:
@@ -93,8 +91,16 @@ def installed_version() -> tuple[int, ...]:
 
 
 def not_released(name: str) -> bool:
+    if name in UNRELEASED:
+        return True
     release = FIRST_RELEASE.get(name)
     return release is not None and installed_version() < release
+
+
+def first_release(name: str) -> str:
+    """The first release that has *name*, as the skip notice shows it."""
+    release = FIRST_RELEASE.get(name)
+    return "no stable release yet" if release is None else ".".join(map(str, release))
 
 
 def check_invocation(arguments: list[str], skipped: set[str]) -> list[str]:
@@ -173,7 +179,7 @@ def main() -> int:
         print(
             "Not checked until the installed rvs has them: "
             + ", ".join(
-                f"{name} ({'.'.join(map(str, FIRST_RELEASE[name.removeprefix('rvs ')]))})"
+                f"{name} ({first_release(name.removeprefix('rvs '))})"
                 for name in sorted(skipped)
             )
         )

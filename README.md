@@ -62,7 +62,7 @@ Tools that `rvs` cannot wrap (`yarn`, `bun`, `poetry`, `pipx`, `gradle`, `./grad
 
 ### Credential guard
 
-In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN` or, with `rvs` 0.22.0 or later, the CI federation variables, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. With `rvs` 0.24.0 or later it also denies `git credential fill` for a Ravenstash Git host, running `git-credential-rvs` directly, a Ravenstash token in a command or remote URL, and git traces with redaction turned off, and it suggests `rvs auth setup-git` when git cannot sign in to a Ravenstash Git host. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
+In every mode, including `off`, the hook denies commands that would put a Ravenstash credential into the conversation or weaken how it is stored: for example `rvs art token mint`, moving a session to another credential store, setting `RVS_TOKEN` or, with `rvs` 0.22.0 or later, the CI federation variables, reading the files or keyring entries where `rvs` keeps a session, or printing the environment of a wrapped command. With the first stable `rvs` release that includes `rvs code` (not out yet), it also denies `git credential fill` for a Ravenstash Git host, running `git-credential-rvs` directly, a Ravenstash token in a command or remote URL, and git traces with redaction turned off, and it suggests `rvs auth setup-git` when git cannot sign in to a Ravenstash Git host. Claude is told to ask you instead. This is defense in depth, not a security boundary: an agent with a shell can find other ways, and the skills carry the same rule.
 
 ### Session state
 
@@ -128,7 +128,7 @@ The validator checks Agent Skills metadata, local reference links, Codex UI meta
 
 ### Plugin evals
 
-`evals/claude-code/` holds `claude plugin eval` cases that compare Claude with and without the plugin. Every run is a real model call on your account, so they are not part of CI. The cases tagged `hook` need `rvs` 0.19.0 or later on `PATH`, and those tagged `code` need `rvs` 0.24.0 or later; the eval home has no `rvs` session, so `rvs` reports `signed_out`, which some cases rely on. Shell commands run in Claude Code's sandbox (on Linux, install `bubblewrap` and `socat`), and the project cases need `uv`, `npm`, `yarn`, and `git`.
+`evals/claude-code/` holds `claude plugin eval` cases that compare Claude with and without the plugin. Every run is a real model call on your account, so they are not part of CI. The cases tagged `hook` need `rvs` 0.19.0 or later on `PATH`, and those tagged `code` need an `rvs` that includes `rvs code`; the eval home has no `rvs` session, so `rvs` reports `signed_out`, which some cases rely on. Shell commands run in Claude Code's sandbox (on Linux, install `bubblewrap` and `socat`), and the project cases need `uv`, `npm`, `yarn`, and `git`.
 
 ```bash
 claude plugin eval . --scaffold --no-publish --allow-tools Bash
