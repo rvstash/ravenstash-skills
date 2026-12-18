@@ -12,6 +12,22 @@ rvs npm --rvs-target mirror:npmjs install lodash
 
 Private mirrors support reads only. Keep Ravenstash wrapper options before the native npm arguments. A one-shot target must not change saved selection. Without `--rvs-target` and with nothing selected for npm, an interactive install by a personal account uses the account's default npm mirror and names it on standard error; see [repositories-and-caches.md](repositories-and-caches.md#default-mirror).
 
+## Pin an npm or pnpm project
+
+When you create an npm or pnpm project or add Ravenstash to one, propose pinning it once and committing the files that change. `rvs art native init` writes `registry=` in the project `.npmrc` and moves the registry addresses in `package-lock.json` or `npm-shrinkwrap.json` to the pinned target, keeping each integrity hash; addresses on other hosts, Git, and local dependencies stay as they are, and so do packages of a scope that an `.npmrc` sends to its own registry. Show the dry run, ask the user for the target, then write:
+
+```bash
+rvs art native init npm --dry-run
+rvs art native init npm --target platform/packages --yes
+```
+
+- Use `pnpm` instead of `npm` as the tool name for a pnpm project. `pnpm-lock.yaml` names no registry addresses, so only `.npmrc` changes. Init refuses while `pnpm-workspace.yaml` sets a registry; tell the user, and remove that setting only when they agree.
+- A `registry=` that is not Ravenstash, such as the public npm registry, is replaced only with `--replace`; pass it only when the user agrees.
+- Never write `registry=` for a Ravenstash address into `.npmrc` yourself, and never edit lockfile addresses. Run init again; `--target` moves the project.
+- In a pinned project, run `rvs npm ci`, `rvs npm install`, and `rvs pnpm install` without `--rvs-target`, whatever the user has selected. Pass `--rvs-target` only when the user names a target: `rvs` warns, and lockfile entries that command writes point at that target.
+- `rvs npm` and `rvs pnpm` also pass a read credential for each other Ravenstash registry the project `.npmrc` names, such as a scope's `@scope:registry=`, and for the pin when the run uses another target, so those lockfile entries still install. When the account cannot read one of them, `rvs` warns and runs the command without it: report the warning. Do not add a token to `.npmrc` for them.
+- `rvs npm publish` in a project pinned to a repository publishes to that repository. A pinned mirror never takes a publish: there the publish goes to the selection or `--rvs-target`.
+
 ## Publish
 
 Publishing requires a private npm repository:
@@ -117,10 +133,10 @@ rvs pnpm --rvs-target platform/packages install --frozen-lockfile
 rvs pnpm --rvs-target platform/releases -r publish --no-git-checks
 ```
 
-- The selected target takes precedence over a project `.npmrc` or `pnpm-workspace.yaml` registry. Do not pass `--registry`.
+- A project pin, `registry=` for a Ravenstash address in the project `.npmrc`, comes before the selected target. Otherwise the selected target takes precedence over a project `.npmrc` or `pnpm-workspace.yaml` registry. Do not pass `--registry`.
 - Ravenstash serves npm's own tarball addresses, so `pnpm-lock.yaml` names no Ravenstash host. Do not edit lockfiles to add or remove registry URLs.
 - pnpm 11 and later skip versions published less than a day ago when they resolve a range or `latest` (`minimumReleaseAge`). After a publish, install the exact version; change `minimumReleaseAge` only when the user asks.
-- When `package.json` pins another pnpm version in `packageManager`, `rvs` warns because pnpm would download that version from the selected repository. Run the pinned pnpm version instead of removing the pin.
+- When `package.json` pins another pnpm version in `packageManager`, `rvs` warns because pnpm would download that version from the repository or mirror `rvs` uses. Run the pinned pnpm version instead of removing the pin.
 - pnpm 11 and later always move `latest` with `dist-tag add PACKAGE@VERSION` unless the command names another tag; give both the version and the tag.
 
 ## Configuration

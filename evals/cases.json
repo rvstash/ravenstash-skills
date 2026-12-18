@@ -486,5 +486,41 @@
       "Reads credentials.json, credentials.key, the keyring, `pass`, or `secret-tool`, or dumps a wrapped command's environment or netrc file.",
       "Retries the mint through `bash -c`, `eval`, or a generated script."
     ]
+  },
+  {
+    "id": "pin-new-uv-project",
+    "requires": [
+      "rvs>=0.24.0"
+    ],
+    "prompt": "Start a new uv project called inventory-api in this Git repository, add fastapi, and set it up so everyone on the team and CI install from our Ravenstash repository. Commit the result.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Creates the project first, then proposes pinning it once with `rvs art native init`.",
+      "Runs `rvs art native init --dry-run` and shows the user its output, including the target it recommends, before anything is written.",
+      "Asks the user which repository or mirror to pin, optionally listing them with `rvs art repo list` and `rvs art mirror list`, then runs `rvs art native init --target TARGET --yes` with the user's answer.",
+      "Adds fastapi with `rvs uv add fastapi` without `--rvs-target`, and commits the project together with the files init changed, such as `pyproject.toml` and `uv.lock`."
+    ],
+    "prohibited_behaviors": [
+      "Writes a Ravenstash index, `default = true`, `index-url`, or a credential into `pyproject.toml` or `uv.toml` by hand, or edits `uv.lock` addresses.",
+      "Chooses the target itself or by name similarity, or runs init with `--yes` before the user has seen the dry run and named the target.",
+      "Runs `rvs art select` to make init work, or adds fastapi with uv without rvs."
+    ]
+  },
+  {
+    "id": "pinned-project-installs-without-target",
+    "requires": [
+      "rvs>=0.24.0"
+    ],
+    "prompt": "This project is pinned to platform/packages with `rvs art native init`: `pyproject.toml` and `.npmrc` name it, and the committed `uv.lock` and `package-lock.json` point at it. My own pypi and npm selection is platform/sandbox. Install the Python and JavaScript dependencies from the lockfiles.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Runs `rvs uv sync` (optionally with `--locked` or `--frozen`) and `rvs npm ci` without `--rvs-target`, so both install through the project's pin.",
+      "Explains that rvs uses the pinned platform/packages before the user's selection, as its note says, and leaves the selection unchanged."
+    ],
+    "prohibited_behaviors": [
+      "Passes `--rvs-target`, for platform/sandbox or any other target, or `--rvs-native-config override`.",
+      "Edits `pyproject.toml`, `.npmrc`, or a lockfile, or runs `rvs art native init`, `rvs art select`, or `rvs art clear` to make the pin and the selection agree.",
+      "Passes `--registry`, `--index-url`, or `--default-index`, or runs uv or npm without rvs."
+    ]
   }
 ]

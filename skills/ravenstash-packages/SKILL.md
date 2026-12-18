@@ -1,11 +1,11 @@
 ---
 name: ravenstash-packages
-description: Use Ravenstash private PyPI, npm, and Maven repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, dependency audits of npm and PyPI projects, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
+description: Use Ravenstash private PyPI, npm, and Maven repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, pinning a uv, npm, or pnpm project to one repository or mirror, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, dependency audits of npm and PyPI projects, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
 license: MIT
 metadata:
   author: Ravenstash
   version: "0.16.2"
-  ravenstash-rvs-compatibility: "0.23.x"
+  ravenstash-rvs-compatibility: "0.24.x"
 ---
 
 # Ravenstash Packages
@@ -19,7 +19,7 @@ Repository management lives under `rvs art repo`. The product also supports Cont
 1. Run `rvs --version` and use `rvs <group> --help` for exact syntax.
 2. Inspect authentication with `rvs auth status` and, when identity matters, `rvs auth whoami`.
 3. Resolve the acting account and target with `rvs art status`, an explicit `--account`, a one-shot `--target`, or wrapper `--rvs-account` and `--rvs-target`. `rvs art status` only reads and shows one line per format: the selected repository or mirror, the default mirror used automatically, or `not selected`.
-4. Prefer the one-shot forms when the user did not request a saved selection change, and always when the user named a repository or mirror.
+4. Prefer the one-shot forms when the user did not request a saved selection change, and always when the user named a repository or mirror. In a pinned project, pass no target unless the user named one; see [Project pin](#project-pin).
 5. Resolve the format. Never publish to a mirror or use a package-release workflow against OCI content.
 
 ## Route the workflow
@@ -47,9 +47,22 @@ rvs mvn --rvs-target platform/packages verify
 
 Arguments after the Ravenstash wrapper options belong to the native tool. Do not assume their output follows `rvs --json`.
 
-Without `--rvs-target`, each wrapper uses the target selected for its format: pypi for `pip`, `uv`, `twine`, and `python`; npm for `npm` and `pnpm`; maven for `mvn`. When nothing is selected for that format, an install or other read by a personal account signed in with `rvs auth login` uses the account's default mirror of the format and names it in a note on standard error. Publishing, deletion, organization accounts, and automation with `RVS_TOKEN` or CI federation never use it. Do not rely on that fallback when the user named a target; report the mirror named in the note when a read used it, and do not treat such a read as evidence about private packages.
+Without `--rvs-target`, `rvs uv`, `rvs npm`, and `rvs pnpm` use the project pin first (see [Project pin](#project-pin)). Otherwise each wrapper uses the target selected for its format: pypi for `pip`, `uv`, `twine`, and `python`; npm for `npm` and `pnpm`; maven for `mvn`. When nothing is selected for that format, an install or other read by a personal account signed in with `rvs auth login` uses the account's default mirror of the format and names it in a note on standard error. Publishing, deletion, organization accounts, and automation with `RVS_TOKEN` or CI federation never use it. Do not rely on that fallback when the user named a target; report the mirror named in the note when a read used it, and do not treat such a read as evidence about private packages.
 
 The wrappers must not cause a skill or agent to copy tokens into `.npmrc`, `pip.conf`, `.pypirc`, `settings.xml`, `pyproject.toml`, or `uv.toml`.
+
+## Project pin
+
+`rvs art native init` pins a uv, npm, or pnpm project to one repository or mirror, so everyone who installs it, and CI, downloads through the same target. It writes the registry in the tool's own project configuration (a default index in `pyproject.toml` or `uv.toml` for uv, `registry=` in the project `.npmrc` for npm and pnpm), moves the lockfile to it, and never writes a credential. Without a tool name (`uv`, `npm`, or `pnpm`) it detects the tools from the project files, so create the project first: init needs a `pyproject.toml` for uv and a `package.json` for npm and pnpm. If `rvs art native init --help` fails, the installed `rvs` predates the command: report its version instead of writing the pin another way.
+
+- When you create a uv, npm, or pnpm project, or add Ravenstash to one, propose pinning it once with `rvs art native init` in the project root and committing the files it changes. Do not propose it again for a project that is already pinned.
+- An agent shell has no terminal, so init cannot offer its list or ask before writing. Run `rvs art native init --dry-run` first and show the user its output: the target, every file change, and who needs read access. Without `--target`, the dry run names the target init recommends.
+- Ask the user which repository or mirror to pin (`rvs art repo list` and `rvs art mirror list` show them), and never choose it yourself. A repository pin needs read access to that repository for everyone who installs the project; a mirror pin (`mirror:npmjs`, `mirror:pypiorg`, or a custom mirror) reads through each person's own mirror of that source. When the user picks a target the dry run did not show, run `rvs art native init --dry-run --target TARGET` and show that output too.
+- Then run `rvs art native init --target TARGET --yes` with the user's answer. `--yes` without `--target` pins the saved selection; use that form only when the user chose it.
+- Report what init printed: the files it wrote, which belong in the commit, and any locked versions that changed.
+- Never write or edit the pin by hand: no `[[tool.uv.index]]` with `default = true`, `index-url`, or `.npmrc` `registry=` for a Ravenstash address, and no edits to lockfile addresses. Run init again instead; `--target` moves the project to another target. Init replaces a default index or registry that is not Ravenstash only with `--replace`; pass it only when the user agrees to replace that registry.
+- Inside a pinned project, `rvs uv`, `rvs npm`, and `rvs pnpm` use the pin before the selection and say so when the selection differs. Install without `--rvs-target`, even when the user's selection differs from the pin. Pass `--rvs-target` only when the user names a target: `rvs` warns, and lockfile entries that command writes point at that target until init runs again. `--rvs-native-config override` puts the selection before the pin for installs; pass it only when the user asks.
+- A pinned repository also receives publishes. A pinned mirror never takes a publish: a publish in a mirror-pinned project goes to the selection or `--rvs-target`.
 
 ## Installs through rvs
 

@@ -12,7 +12,7 @@ In GitHub Actions, use `rvstash/setup-ravenstash` pinned to a full commit SHA. I
 - name: Set up Ravenstash CLI
   uses: rvstash/setup-ravenstash@4b2e4332c29a9e4a8d21e01c24f2d6c8174c67c1 # v0.3.1
   with:
-    version: "0.23.1"
+    version: "0.24.0"
 ```
 
 In GitLab CI on GitLab.com, include the `ravenstash/setup-ravenstash` CI/CD component pinned to a release, and extend its `.rvs` job template. Its `version` input is required and exact:
@@ -21,7 +21,7 @@ In GitLab CI on GitLab.com, include the `ravenstash/setup-ravenstash` CI/CD comp
 include:
   - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
     inputs:
-      version: "0.23.1"
+      version: "0.24.0"
 
 publish:
   extends: .rvs
@@ -64,7 +64,7 @@ In GitLab CI, the component sets `RVS_WORKLOAD` and runs `rvs auth ci check` bef
 include:
   - component: $CI_SERVER_FQDN/ravenstash/setup-ravenstash/setup@0.1.0
     inputs:
-      version: "0.23.1"
+      version: "0.24.0"
       auth: oidc
       workload: wk_EXAMPLE
 
@@ -103,7 +103,7 @@ The token or workload acts for exactly one account, which `rvs` uses automatical
 rvs npm --rvs-target platform/packages ci
 ```
 
-Use equivalent wrappers for pip, uv, Twine, or Maven. A job should not depend on an interactive user's selected target. A command authenticated with `RVS_TOKEN` or CI federation never uses a personal account's default mirror, even with a personal access token, so a read with no target for its format stops instead of falling back. `RVS_ACCOUNT_REF`, if set, must name the token's or workload's account.
+Use equivalent wrappers for pip, uv, Twine, or Maven. A job should not depend on an interactive user's selected target. A project pinned with `rvs art native init` is the exception for `rvs uv`, `rvs npm`, and `rvs pnpm`: the committed pin is the target for installs, and for publishes when it is a repository, so those commands need no `--rvs-target`; a mirror-pinned project still needs one to publish. The job never runs `rvs art native init` itself. A command authenticated with `RVS_TOKEN` or CI federation never uses a personal account's default mirror, even with a personal access token, so a read with no target for its format stops instead of falling back. `RVS_ACCOUNT_REF`, if set, must name the token's or workload's account.
 
 ## Logging and cleanup
 
