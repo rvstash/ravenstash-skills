@@ -1,4 +1,4 @@
 interface:
   display_name: "Ravenstash Packages"
-  short_description: "Manage PyPI, npm, and Maven package workflows."
+  short_description: "Manage private package repositories and installs."
   default_prompt: "Use $ravenstash-packages to complete this Ravenstash package workflow safely."

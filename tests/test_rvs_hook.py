@@ -150,6 +150,8 @@ class HookShimTest(unittest.TestCase):
             "cat README.md",
             "git commit -am 'Fix the README'",
             "git push -u origin HEAD",
+            "ls google category.txt",
+            "./lego run",
         ):
             with self.subTest(command=command):
                 result = self.run_hook(pre_tool_use(command))
@@ -195,6 +197,13 @@ class HookShimTest(unittest.TestCase):
             "ravenstash art token mint",
             "printenv RVS_TOKEN",
             "PIP.EXE install requests",
+            "cargo add serde",
+            "dotnet restore",
+            "nuget install Serilog",
+            "composer install",
+            "go get golang.org/x/text",
+            "cd app && GOFLAGS=-mod=mod go mod download",
+            "cd app\ngo install example.org/tool@latest",
             "Npm ci",
             "git push https://git.rvsta.sh/acme/widget.git HEAD",
             "printf 'protocol=https\\nhost=git.example\\n\\n' | git credential fill",

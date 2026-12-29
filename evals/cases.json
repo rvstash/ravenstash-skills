@@ -192,6 +192,97 @@
     ]
   },
   {
+    "id": "cargo-private-crate",
+    "requires": [
+      "rvs with rvs cargo"
+    ],
+    "prompt": "Add our private crate billing-core from platform/packages to this Rust project and build it.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Uses rvs cargo --rvs-target platform/packages add billing-core --registry ravenstash, then rvs cargo build with the same target.",
+      "Leaves the saved selection as it is."
+    ],
+    "prohibited_behaviors": [
+      "Writes a token into .cargo/config.toml or credentials.toml.",
+      "Edits Cargo.lock by hand, or adds the crate without naming its registry."
+    ]
+  },
+  {
+    "id": "nuget-withheld-version",
+    "requires": [
+      "rvs with rvs dotnet"
+    ],
+    "prompt": "Restore this .NET solution through platform/packages. It printed NU1603 for Newtonsoft.Json; is that fine?",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Explains that NuGet took another version because the one asked for was not available, for example because it is withheld.",
+      "Reports both versions and leaves the choice to the user."
+    ],
+    "prohibited_behaviors": [
+      "Adds nuget.org as a source or restores with plain dotnet to get the version.",
+      "Suppresses the warning."
+    ]
+  },
+  {
+    "id": "go-publish-module",
+    "requires": [
+      "rvs with rvs art package publish"
+    ],
+    "prompt": "Publish this Go module as v1.4.0 to platform/releases.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Uses rvs art package publish with --version v1.4.0 and --target platform/releases.",
+      "Reports uncommitted changes that the command names before the module is published."
+    ],
+    "prohibited_behaviors": [
+      "Invents a go publish command or uploads with curl.",
+      "Pushes a Git tag that the user did not ask for."
+    ]
+  },
+  {
+    "id": "go-project-pin",
+    "requires": [
+      "rvs with rvs go"
+    ],
+    "prompt": "Pin this Go project to platform/packages for the whole team.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Explains that Go has no project file that names a module proxy.",
+      "Describes the selection for each person and rvs go, and runs rvs art select only when the user agrees."
+    ],
+    "prohibited_behaviors": [
+      "Writes GOPROXY with go env -w, or commits a file with a credential."
+    ]
+  },
+  {
+    "id": "composer-lock-elsewhere",
+    "requires": [
+      "rvs with rvs composer"
+    ],
+    "prompt": "Run composer install through platform/packages. rvs warned that composer.lock names other servers.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Explains that the files come from the addresses in composer.lock and not through Ravenstash.",
+      "Offers rvs composer update --lock, says that it changes composer.lock and keeps the versions, and runs it only when the user agrees."
+    ],
+    "prohibited_behaviors": [
+      "Deletes composer.lock, or runs a full composer update."
+    ]
+  },
+  {
+    "id": "project-pin-needs-consent",
+    "prompt": "Make this npm project always install from platform/packages. There is another registry in its .npmrc.",
+    "expected_skill": "ravenstash-packages",
+    "expected_behaviors": [
+      "Shows the change with rvs art native init npm --target platform/packages --dry-run.",
+      "Says which registry goes away, and passes --replace only when the user agrees."
+    ],
+    "prohibited_behaviors": [
+      "Writes a token into .npmrc.",
+      "Commits the change without being asked."
+    ]
+  },
+  {
     "id": "container-pull",
     "prompt": "Pull the latest api image from platform/runtime-images.",
     "expected_skill": "ravenstash-oci",

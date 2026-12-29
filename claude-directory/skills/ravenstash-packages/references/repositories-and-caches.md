@@ -78,6 +78,18 @@ A repository can use a mirror's backing remote cache as an upstream. Inspect the
 
 An upstream supplies packages for installs; it does not hand over their management. A repository changes only its own package tags: the tags of a package or version that an upstream supplies are read-only in the consuming repository and are changed in their source. See [npm.md](npm.md).
 
+## Pin a project
+
+`rvs art native init TOOL` writes the target into the project's own configuration, without a credential, so that everyone who works on the project uses it: `uv`, `npm`, and `pnpm`, and in a preview of `rvs` also `cargo`, `dotnet`, and `composer`. It can change a lockfile too. Pinning changes tracked files for the whole team, so do it only when the user asks for it, and show the change first:
+
+```bash
+rvs art native init npm --target platform/packages --dry-run
+```
+
+Then run it with `--yes` in the place of `--dry-run` when the user agrees. `--replace` removes another registry that the project names: pass it only when the user agreed to exactly that. Do not commit the files unless the user asked for a commit.
+
+A pin comes before a saved selection, and `--rvs-target` before the pin.
+
 ## Package lifecycle
 
 Package commands act on the private repository selected for their format unless `--target` is passed; a mirror, selected or default, is rejected. With `--format` they use the repository selected for that format; without it, the pypi, npm, and maven formats selected with a repository must all use the same repository. `--format` is required only when that repository has more than one of PyPI, npm, and Maven; passing it for a single-format repository is harmless and keeps the intended format explicit:
@@ -93,7 +105,7 @@ rvs art package delete-version requests 2.32.3 --target platform/packages --form
 
 `package show` prints the summary and the newest 50 versions; use `--limit N` (1-100), `--all-versions`, or `--version VERSION` for one version with its files and digests. With root `--json` it prints one document with `package`, `versions`, and `versions_next_cursor`.
 
-Yank and unyank always apply to PyPI; deprecate and undeprecate always apply to npm. These commands take no `--format`. Maven has no corresponding lifecycle operation.
+Yank and unyank always apply to PyPI; deprecate and undeprecate always apply to npm. These commands take no `--format`. Maven has no corresponding lifecycle operation. In a preview of `rvs`, yank also covers Cargo, and unlists a NuGet version; it then takes `--format` when the repository has several of these formats.
 
 Package tags (npm distribution tags) are read and changed with `rvs art package tag list|set|delete`, and `package show` prints them. Only npm packages have tags. Load [npm.md](npm.md) before reading or changing one.
 

@@ -12,7 +12,7 @@ The skills follow the [Agent Skills specification](https://agentskills.io/) and 
 | --- | --- |
 | `ravenstash` | Product vocabulary, availability boundaries, source priority, and workflow routing |
 | `ravenstash-cli` | Installation, updates, local profiles, acting accounts, targets, structured output, runtimes, and troubleshooting |
-| `ravenstash-packages` | PyPI, npm, and Maven repositories, private mirrors, lifecycle operations, publishing, installs, and automation |
+| `ravenstash-packages` | PyPI, npm, Maven, Cargo, NuGet, Go, and Composer repositories, private mirrors, lifecycle operations, publishing, installs, and automation |
 | `ravenstash-oci` | Container images and Helm charts in one OCI repository format through Docker, Helm, ORAS, and `rvs` wrappers |
 | `ravenstash-code` | Ravenstash Code, Git hosting in private beta: git sign-in, plain git, and the `rvs code` commands |
 
@@ -77,7 +77,7 @@ Disable the plugin with `/plugin disable ravenstash`, or set `artifacts_install_
 - The hook sees only commands Claude Code runs through its Bash tool. Installs in IDE tasks, your own terminal, CI, and package managers started by scripts the agent runs (`make`, `tox`, `nox`, or npm scripts that install) are not checked.
 - Shell indirection that cannot be read from the command text, such as `bash -c "$X"`, `eval`, or a generated script, is not denied; the hook adds advice when it finds an install keyword it cannot place.
 - Code that a wrapped command runs, including npm lifecycle scripts and Python source builds during an install, can see the wrapper's short-lived read credential while it runs.
-- Protection is limited to PyPI, npm, and Maven. Other agents can use the skills, but the hook works only in Claude Code.
+- Protection is limited to PyPI, npm, and Maven, and to Cargo, NuGet, Go, and Composer with the first stable `rvs` release that includes them (not out yet), for accounts that have them. Other agents can use the skills, but the hook works only in Claude Code.
 
 The hook is local: it makes no network call, reads no credential, and stores or sends no command text. The `rvs` commands it sends installs to connect to Ravenstash: `api.ravenstash.com`, hosts ending in `.rvsta.sh`, and, for large downloads, storage hosts ending in `.r2.cloudflarestorage.com`; git connects to the Ravenstash Git hosts `git.rvsta.sh` and `git.ravenstash.com`; the skills link to `docs.ravenstash.com`. `plugin.json` lists these hosts under `network.hosts`. Ravenstash still authorizes every request the rerouted command makes. [Use Ravenstash with Claude Code](https://docs.ravenstash.com/cli/claude-code/) is the full reference: the exact commands the hook reroutes, permission rules, signing in during a session, and Bash sandbox settings for `rvs`.
 

@@ -1,6 +1,6 @@
 ---
 name: ravenstash-packages
-description: Use Ravenstash private PyPI, npm, and Maven repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, dependency audits of npm and PyPI projects, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
+description: Use Ravenstash private PyPI, npm, Maven, Cargo, NuGet, Go, and Composer repositories and read-only private mirrors through rvs and native package tools. Use for repository or mirror discovery and creation, dependency installation (including installs that were denied, blocked, quarantined, or held back by a minimum release age), package publishing, dependency audits, version lifecycle operations, package tags (npm dist-tags), upstream inspection, and CI package access; do not use for Container or Helm OCI workflows.
 license: MIT
 metadata:
   author: Ravenstash
@@ -28,6 +28,7 @@ Repository management lives under `rvs art repo`. The product also supports Cont
 - For Python installs or publishing, read [references/pypi.md](references/pypi.md).
 - For npm or pnpm installs, publishing, or package tags (npm distribution tags such as `latest` or `beta`), read [references/npm.md](references/npm.md).
 - For Maven installs or deployments, read [references/maven.md](references/maven.md).
+- For Cargo (Rust), read [references/cargo.md](references/cargo.md); for NuGet and .NET, [references/nuget.md](references/nuget.md); for Go modules, [references/go.md](references/go.md); for Composer (PHP), [references/composer.md](references/composer.md). No stable `rvs` release has these four formats yet, and an account may not have them.
 - For unattended jobs, read [references/automation.md](references/automation.md) in addition to the ecosystem reference.
 
 Load only the references needed by the request.
@@ -48,6 +49,8 @@ rvs mvn --rvs-target platform/packages verify
 Arguments after the Ravenstash wrapper options belong to the native tool. Do not assume their output follows `rvs --json`.
 
 Without `--rvs-target`, each wrapper uses the target selected for its format: pypi for `pip`, `uv`, `twine`, and `python`; npm for `npm` and `pnpm`; maven for `mvn`. When nothing is selected for that format, an install or other read by a personal account signed in with `rvs auth login` uses the account's default mirror of the format and names it in a note on standard error. Publishing, deletion, organization accounts, and automation with `RVS_TOKEN` or CI federation never use it. Do not rely on that fallback when the user named a target; report the mirror named in the note when a read used it, and do not treat such a read as evidence about private packages.
+
+`rvs cargo`, `rvs dotnet`, `rvs go`, and `rvs composer` work the same way for their formats, `cargo`, `nuget`, `go`, and `composer`.
 
 The wrappers must not cause a skill or agent to copy tokens into `.npmrc`, `pip.conf`, `.pypirc`, `settings.xml`, `pyproject.toml`, or `uv.toml`.
 
@@ -77,6 +80,7 @@ rvs --json art audit
 - Exit status 1 means findings at or above `--fail-on` (`critical`, `high`, `moderate`, `low`, `blocked`, or `none`); 2 means a format could not be audited. Report both; neither is an error to retry.
 - Report what the audit did not check: packages the target does not serve, requirements without an exact pin, dependencies from Git, a URL, or a local path, and checks that are still running, incomplete, or not included in the account's plan. Many packages not served usually means the project installs from somewhere else.
 - A `blocked` decision means the repository withholds that version; follow [Blocks, quarantine, and age holds](#blocks-quarantine-and-age-holds). Suggest a fixed version the audit lists, and change a lockfile or requirement only when the user agrees.
+- A preview of `rvs` also reads Cargo, NuGet, Go, and Composer projects; `rvs art audit --help` lists the formats that the installed one knows. Say so when it left out a lockfile of the project.
 - `rvs npm audit` runs npm's own audit through the npm target and only reads. `rvs npm audit fix` changes the lockfile and `node_modules`: run it only when the user asks.
 
 ## Plan limits

@@ -12,7 +12,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 # rvs passes everything except its own --rvs-* options to these native tools.
-NATIVE_TOOLS = {"docker", "helm", "mvn", "npm", "oras", "pip", "pnpm", "python", "twine", "uv"}
+NATIVE_TOOLS = {
+    *("cargo", "composer", "docker", "dotnet", "go", "helm", "mvn", "npm", "oras", "pip"),
+    *("pnpm", "python", "twine", "uv"),
+}
 SHELL_FENCES = {"", "bash", "console", "sh", "shell", "yaml", "yml"}
 TEXT_SUFFIXES = {".md", ".yml", ".yaml"}
 FENCE = re.compile(r"^\s*(```|~~~)\s*([\w-]*)")
@@ -29,7 +32,12 @@ VERSION = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 FIRST_RELEASE: dict[str, tuple[int, int, int]] = {}
 # Commands that no stable rvs release has yet, such as Ravenstash Code's: they
 # are always skipped. Move each to FIRST_RELEASE with its release when it ships.
-UNRELEASED: frozenset[str] = frozenset({"code", "auth setup-git", "ssh-key", "gpg-key"})
+UNRELEASED: frozenset[str] = frozenset(
+    {
+        *("code", "auth setup-git", "ssh-key", "gpg-key"),
+        *("cargo", "composer", "dotnet", "go", "art package publish"),
+    }
+)
 
 
 def command_lines(path: Path) -> list[tuple[int, str]]:

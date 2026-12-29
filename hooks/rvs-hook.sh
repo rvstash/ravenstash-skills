@@ -27,6 +27,7 @@ MIN_RVS_VERSION=0.24.0
 # tokens; `credential` matches `git credential` and the rvs credential files,
 # and `git_trace` the git trace variables.
 KEYWORDS="pip uv npm npx pnpm pnpx yarn bun poetry pipx mvn gradle build
+cargo dotnet nuget composer
 rvs ravenstash credential git_trace netrc pass secret-tool security"
 
 warn() {
@@ -65,6 +66,11 @@ if [ "$event" = pre_tool_use ]; then
                 ;;
         esac
     done
+    # `go` is a part of many words, so it counts only as a word of its own. A new
+    # line in the command is the two characters `\n` in the JSON text.
+    case $command_part in
+        *[!a-z0-9]go[[:space:]]* | *'\ngo '* | *[!a-z0-9]go.exe*) found=1 ;;
+    esac
     if [ -z "$found" ]; then
         exit 0
     fi
