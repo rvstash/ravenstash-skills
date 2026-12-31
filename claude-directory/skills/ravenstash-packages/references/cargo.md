@@ -2,7 +2,7 @@
 
 Load for Cargo, Rust, crates, `Cargo.toml`, install, or publish work.
 
-These commands need a private preview of `rvs`: no stable release has them yet. When `rvs cargo --help` fails, tell the user, and do not work around it with a direct address or another tool.
+These commands need a preview of `rvs`: no stable release has them yet. When `rvs cargo --help` fails, try `rvs-insiders cargo --help`: the preview installs beside `rvs` under that name. If it answers, run every command here with `rvs-insiders` in the place of `rvs`; it has its own sign-in and selections, so check `rvs-insiders auth status` and `rvs-insiders art status`. If neither answers, tell the user, and do not work around it with plain `cargo`, a direct address, or another tool unless the user agrees.
 
 ## Install and build
 

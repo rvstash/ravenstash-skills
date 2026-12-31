@@ -28,7 +28,7 @@ Repository management lives under `rvs art repo`. The product also supports Cont
 - For Python installs or publishing, read [references/pypi.md](references/pypi.md).
 - For npm or pnpm installs, publishing, or package tags (npm distribution tags such as `latest` or `beta`), read [references/npm.md](references/npm.md).
 - For Maven installs or deployments, read [references/maven.md](references/maven.md).
-- For Cargo (Rust), read [references/cargo.md](references/cargo.md); for NuGet and .NET, [references/nuget.md](references/nuget.md); for Go modules, [references/go.md](references/go.md); for Composer (PHP), [references/composer.md](references/composer.md). No stable `rvs` release has these four formats yet, and an account may not have them.
+- For Cargo (Rust), read [references/cargo.md](references/cargo.md); for NuGet and .NET, [references/nuget.md](references/nuget.md); for Go modules, [references/go.md](references/go.md); for Composer (PHP), [references/composer.md](references/composer.md). No stable `rvs` release has these four formats yet, and an account may not have them. The preview that has them installs beside `rvs` as `rvs-insiders`; use it for these formats when `rvs` lacks them.
 - For unattended jobs, read [references/automation.md](references/automation.md) in addition to the ecosystem reference.
 
 Load only the references needed by the request.
@@ -80,7 +80,7 @@ rvs --json art audit
 - Exit status 1 means findings at or above `--fail-on` (`critical`, `high`, `moderate`, `low`, `blocked`, or `none`); 2 means a format could not be audited. Report both; neither is an error to retry.
 - Report what the audit did not check: packages the target does not serve, requirements without an exact pin, dependencies from Git, a URL, or a local path, and checks that are still running, incomplete, or not included in the account's plan. Many packages not served usually means the project installs from somewhere else.
 - A `blocked` decision means the repository withholds that version; follow [Blocks, quarantine, and age holds](#blocks-quarantine-and-age-holds). Suggest a fixed version the audit lists, and change a lockfile or requirement only when the user agrees.
-- A preview of `rvs` also reads Cargo, NuGet, Go, and Composer projects; `rvs art audit --help` lists the formats that the installed one knows. Say so when it left out a lockfile of the project.
+- A preview of `rvs` also reads Cargo, NuGet, Go, and Composer projects; `rvs art audit --help` lists the formats that the installed one knows. When it lacks the project's format, use `rvs-insiders art audit` if that is installed; otherwise say which lockfile was left out.
 - `rvs npm audit` runs npm's own audit through the npm target and only reads. `rvs npm audit fix` changes the lockfile and `node_modules`: run it only when the user asks.
 
 ## Plan limits
