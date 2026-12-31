@@ -76,7 +76,8 @@ rvs art audit --target platform/packages --fail-on high
 rvs --json art audit
 ```
 
-- Audit against the repository or mirror the project installs from. `rvs art audit` never uses the default mirror: a format with nothing selected stops the audit. When the user did not name a target, ask, and pass the answer with `--target` instead of saving it with `rvs art select`. A mirror given with `--target` applies only to its own format.
+- Audit against the repository or mirror the project installs from. When the user names no target and the project pins one (`rvs art native init`), use the pin. A preview of `rvs` does so by itself; `rvs` 0.24 looks only at the selection, so pass the pinned target with `--target` there. A comment above the pinned address names it.
+- `rvs art audit` never uses the default mirror: without a target, the audit of that format stops. Do not choose the default mirror, or another target, for the user: ask, and pass the answer with `--target` instead of saving it with `rvs art select`. A mirror given with `--target` applies only to its own format.
 - Exit status 1 means findings at or above `--fail-on` (`critical`, `high`, `moderate`, `low`, `blocked`, or `none`); 2 means a format could not be audited. Report both; neither is an error to retry.
 - Report what the audit did not check: packages the target does not serve, requirements without an exact pin, dependencies from Git, a URL, or a local path, and checks that are still running, incomplete, or not included in the account's plan. Many packages not served usually means the project installs from somewhere else.
 - A `blocked` decision means the repository withholds that version; follow [Blocks, quarantine, and age holds](#blocks-quarantine-and-age-holds). Suggest a fixed version the audit lists, and change a lockfile or requirement only when the user agrees.
