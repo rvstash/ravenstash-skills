@@ -4,7 +4,7 @@ description: Use Ravenstash Code, Git hosting in private beta, with plain git an
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.18.0"
+  version: "0.18.1"
   ravenstash-rvs-compatibility: "0.25.x"
 ---
 
