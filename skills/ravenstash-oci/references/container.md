@@ -30,4 +30,4 @@ Use the returned reference; do not invent stable identifiers or registry hosts. 
 
 Nested paths are valid, but Docker interprets hostname-like first components (e.g. `team.v2/api`) as explicit registries. Use the full internal reference for such paths. Keep Docker context/config options before the Docker subcommand.
 
-Remote caches are not supported for OCI repositories.
+Private mirrors are not supported for OCI repositories.

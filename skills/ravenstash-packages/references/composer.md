@@ -29,4 +29,4 @@ The command shows the files and the target, and asks. Pass `--yes` only when the
 
 ## Pin a project
 
-`rvs art native init composer --target platform/packages` puts the repository in `composer.json`, without a credential, and moves `composer.lock`. See [repositories-and-caches.md](repositories-and-caches.md#pin-a-project).
+`rvs art native init composer --target platform/packages` puts the repository in `composer.json`, without a credential, and moves `composer.lock`. See [repositories-and-mirrors.md](repositories-and-mirrors.md#pin-a-project).

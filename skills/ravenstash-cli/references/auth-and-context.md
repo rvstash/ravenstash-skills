@@ -124,8 +124,9 @@ Each wrapper uses the selection of its format: pypi for `rvs pip`, `rvs uv`, `rv
 Resolution precedence is:
 
 1. Explicit one-shot target.
-2. Target selected for the command's format in the effective local profile and acting account.
-3. For pypi, npm, and maven reads only: the default mirror of a personal account signed in with `rvs auth login`, without `RVS_TOKEN` or CI federation (see below).
+2. For `rvs uv`, `rvs npm`, and `rvs pnpm` only: the project pin written by `rvs art native init`. A pinned mirror never takes a publish, so a publish there falls through to the next step; `--rvs-native-config override` puts the selection before the pin for installs.
+3. Target selected for the command's format in the effective local profile and acting account.
+4. For pypi, npm, and maven reads only: the default mirror of a personal account signed in with `rvs auth login`, without `RVS_TOKEN` or CI federation (see below).
 
 With none of these, the command stops and asks for `--target` or `rvs art select`. `rvs art package` commands use the repository selected for `--format` when it is passed; without it, the pypi, npm, and maven formats selected with a repository must all use the same repository. They need `--format` only when that repository has more than one of PyPI, npm, and Maven, and they reject a mirror.
 

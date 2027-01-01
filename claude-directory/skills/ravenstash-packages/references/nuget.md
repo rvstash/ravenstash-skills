@@ -28,4 +28,4 @@ Pushing needs a private repository. `nuget delete` unlists the version: new proj
 
 ## Pin a project
 
-`rvs art native init dotnet --target platform/packages` makes the target the only source in `nuget.config`, without a credential. See [repositories-and-caches.md](repositories-and-caches.md#pin-a-project).
+`rvs art native init dotnet --target platform/packages` makes the target the only source in `nuget.config`, without a credential. See [repositories-and-mirrors.md](repositories-and-mirrors.md#pin-a-project).

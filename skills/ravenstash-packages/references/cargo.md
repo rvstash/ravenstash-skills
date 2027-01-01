@@ -28,4 +28,4 @@ Publishing needs a private repository. The wrapper shows the crates and asks; a 
 
 ## Pin a project
 
-`rvs art native init cargo --target platform/packages` writes the registry to `.cargo/config.toml`, without a credential. See [repositories-and-caches.md](repositories-and-caches.md#pin-a-project).
+`rvs art native init cargo --target platform/packages` writes the registry to `.cargo/config.toml`, without a credential. See [repositories-and-mirrors.md](repositories-and-mirrors.md#pin-a-project).

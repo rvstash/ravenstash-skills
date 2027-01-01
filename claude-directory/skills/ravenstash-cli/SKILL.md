@@ -4,8 +4,8 @@ description: Install, update, authenticate, inspect, and troubleshoot the Ravens
 license: MIT
 metadata:
   author: Ravenstash
-  version: "0.17.0"
-  ravenstash-rvs-compatibility: "0.24.x"
+  version: "0.18.0"
+  ravenstash-rvs-compatibility: "0.25.x"
 ---
 
 # Ravenstash CLI
@@ -15,7 +15,7 @@ Use `rvs` for Ravenstash login, local context, repository discovery, and tempora
 ## Preflight
 
 1. Check for the CLI with `command -v rvs`.
-2. If present, run `rvs --version`. This source targets the `0.24.x` releases and was verified against `v0.24.0`; if the installed command differs, use its help and current release notes rather than forcing these examples.
+2. If present, run `rvs --version`. This source targets the `0.25.x` releases and was verified against `v0.25.0`; if the installed command differs, use its help and current release notes rather than forcing these examples.
 3. Discover exact syntax with `rvs --help` and `rvs <group> --help`. Never guess a subcommand or option.
 4. Before authenticated work, inspect `rvs auth status` and `rvs status`, which verifies the signed-in user and shows the profile, acting account, API, and one target line per format: the selected repository or mirror, the default mirror used automatically, or `not selected`. For package work, use `rvs art status` as needed. Both status commands only read.
 
@@ -71,8 +71,8 @@ rvs code config set git_protocol ssh
 
 ## Plan usage and limits
 
-- `rvs art usage` only reads. It shows the acting account's artifact reads this period against the monthly allowance with the UTC date reads reset, storage used against the storage limit (split into private packages and images and remote cache when Ravenstash reports it), and the billing link when a limit is reached. Use `--account` for another account and `rvs --json art usage` for structured output. Organization members who are not owners or administrators get an error naming who can read usage; relay it.
-- A plan refusal prints Ravenstash's explanation followed by a code such as `(ArtifactReadLimitExceeded)`, `(StorageQuotaExceeded)`, `(RepositoryLimitReached)`, or `(FeatureNotAvailable)`; under root `--json` the error carries `http_status`, `code`, and `details`. Tell the user the explanation, the reset date, and the billing link, and stop. Do not retry in a loop or switch profile, account, repository, or mirror to get around it. Plan and billing changes belong to the user in the web app, and freeing storage by deleting packages or clearing a cache needs the user's explicit request.
+- `rvs art usage` only reads. It shows the acting account's artifact reads this period against the monthly allowance with the UTC date reads reset, storage used against the storage limit (split into private packages and images and private mirrors when Ravenstash reports it), and the billing link when a limit is reached. Use `--account` for another account and `rvs --json art usage` for structured output. Organization members who are not owners or administrators get an error naming who can read usage; relay it.
+- A plan refusal prints Ravenstash's explanation followed by a code such as `(ArtifactReadLimitExceeded)`, `(StorageQuotaExceeded)`, `(RepositoryLimitReached)`, or `(FeatureNotAvailable)`; under root `--json` the error carries `http_status`, `code`, and `details`. Tell the user the explanation, the reset date, and the billing link, and stop. Do not retry in a loop or switch profile, account, repository, or mirror to get around it. Plan and billing changes belong to the user in the web app, and freeing storage by deleting packages or clearing a mirror needs the user's explicit request.
 
 ## Unsupported groups
 

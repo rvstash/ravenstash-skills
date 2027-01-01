@@ -40,11 +40,11 @@ Without `--format`, `rvs art select` selects the repository for every format it 
 
 ## Private mirrors
 
-Private mirrors are read-only and support only PyPI, npm, and Maven. Each is backed by an official or customer-defined remote cache, and their targets remain distinct:
+Private mirrors are read-only and support only PyPI, npm, and Maven. Each has an official or a customer-defined source, and their targets remain distinct:
 
 ```bash
 rvs art mirror list
-rvs art mirror show rc_...
+rvs art mirror show pm_...
 rvs art mirror create --format pypi
 rvs art select mirror:pypiorg
 rvs art select custom-mirror:company-python
@@ -74,7 +74,7 @@ When nothing is selected for pypi, npm, or maven, installs and other reads throu
 
 ## Upstream attachment
 
-A repository can use a mirror's backing remote cache as an upstream. Inspect the configured sources with `rvs art repo upstream list`; attach, reorder, or detach them in the web app. The repository's own packages are checked first, and configured upstream positions are `1` through `4`. An attachment copies the cache's age setting at creation and is then managed independently. A later mirror age change must not be described as automatically changing existing attachments.
+A repository can use a mirror as an upstream. Inspect the configured sources with `rvs art repo upstream list`; attach, reorder, or detach them in the web app. The repository's own packages are checked first, and configured upstream positions are `1` through `4`. An attachment copies the mirror's age setting at creation and is then managed independently. A later mirror age change must not be described as automatically changing existing attachments.
 
 An upstream supplies packages for installs; it does not hand over their management. A repository changes only its own package tags: the tags of a package or version that an upstream supplies are read-only in the consuming repository and are changed in their source. See [npm.md](npm.md).
 
