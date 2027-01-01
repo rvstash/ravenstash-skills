@@ -10,7 +10,7 @@ rvs npm --rvs-target platform/packages ci
 rvs npm --rvs-target mirror:npmjs install lodash
 ```
 
-Private mirrors support reads only. Keep Ravenstash wrapper options before the native npm arguments. A one-shot target must not change saved selection. Without `--rvs-target` and with nothing selected for npm, an interactive install by a personal account uses the account's default npm mirror and names it on standard error; see [repositories-and-caches.md](repositories-and-caches.md#default-mirror).
+Private mirrors support reads only. Keep Ravenstash wrapper options before the native npm arguments. A one-shot target must not change saved selection. Without `--rvs-target` and with nothing selected for npm, an interactive install by a personal account uses the account's default npm mirror and names it on standard error; see [repositories-and-mirrors.md](repositories-and-mirrors.md#default-mirror).
 
 ## Pin an npm or pnpm project
 
@@ -105,7 +105,7 @@ Other refusals: a format other than npm (tags are not supported there), an inval
 
 ### Tags from an upstream
 
-A repository manages only its own tags, and a tag in it can point only at a version the repository itself holds. When an upstream (an attached repository or a remote cache) supplies the package or the version, its tags are read-only in the consuming repository and are changed in their source: in the attached repository, with that repository as the explicit target and publish access there, or in the remote registry behind a remote cache, which Ravenstash does not change.
+A repository manages only its own tags, and a tag in it can point only at a version the repository itself holds. When an upstream (an attached repository or a private mirror) supplies the package or the version, its tags are read-only in the consuming repository and are changed in their source: in the attached repository, with that repository as the explicit target and publish access there, or in the remote registry behind a private mirror, which Ravenstash does not change.
 
 Changing such a tag or tagging such a version is refused as a conflict that names the upstream. `tag list` marks these tags `Read-only`. In both cases stop: do not retry, do not try `rvs npm dist-tag`, the web app, or an API call instead, and do not publish a copy of the version to make it taggable. Use `rvs art repo upstream list platform/packages npm` to see the repository's sources and tell the user where the tag is managed.
 

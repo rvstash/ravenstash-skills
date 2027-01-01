@@ -26,4 +26,4 @@ The first destination is the selected repository root; the second adds a subdire
 
 Install and upgrade also accept short chart operands. Release names remain unchanged; deploying a release is a separate user action from reading or publishing a chart. Preserve the intended Kubernetes context and namespace.
 
-Keep full repository URLs in `Chart.yaml`. One invocation authorizes one private Ravenstash repository, while public dependencies keep their own URLs and existing credentials. Remote caches are not supported for OCI repositories.
+Keep full repository URLs in `Chart.yaml`. One invocation authorizes one private Ravenstash repository, while public dependencies keep their own URLs and existing credentials. Private mirrors are not supported for OCI repositories.

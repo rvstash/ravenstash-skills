@@ -10,7 +10,7 @@ Load this reference only when the request depends on Ravenstash terminology, tar
 - A namespace is an account-owned cross-product naming and organization-member permission boundary.
 - A repository is a private logical content namespace that can enable one or more formats.
 - A repository lane is one format inside a repository: PyPI, npm, Maven, or OCI. Container images and Helm charts share the OCI lane and are classified by their manifests.
-- A private mirror is an account-scoped, read-only PyPI, npm, or Maven access surface backed by an official or custom remote cache. It is not a private repository and cannot accept publishing.
+- A private mirror is an account-scoped, read-only PyPI, npm, or Maven access surface for an official or custom source. It is not a private repository and cannot accept publishing.
 - Every personal account has a private mirror of each Ravenstash-provided source, created by Ravenstash. A mirror the user deleted is not recreated automatically.
 
 ## Target forms
@@ -31,7 +31,7 @@ When nothing is selected for pypi, npm, or maven, reads by a personal account si
 - PyPI, npm, and Maven support private repositories and private mirrors.
 - Container images and Helm charts share one private-only OCI format and the `oci.rvsta.sh` host. There is no container mirror, so OCI work always needs a private repository with the oci format.
 - ORAS uses the selected OCI repository without a separate Ravenstash format flag; content type comes from the manifest.
-- A mirror's backing remote cache can be connected behind a compatible private repository in the web app; `rvs art repo upstream list` shows the result. The attachment copies its age setting when created and is then managed independently from the mirror default.
+- A mirror can be connected behind a compatible private repository in the web app; `rvs art repo upstream list` shows the result. The attachment copies its age setting when created and is then managed independently from the mirror default.
 
 ## Availability floor for these skills
 

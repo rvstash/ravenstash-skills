@@ -24,7 +24,7 @@ Repository management lives under `rvs art repo`. The product also supports Cont
 
 ## Route the workflow
 
-- For repository, package lifecycle, upstream, or mirror work, read [references/repositories-and-caches.md](references/repositories-and-caches.md).
+- For repository, package lifecycle, upstream, or mirror work, read [references/repositories-and-mirrors.md](references/repositories-and-mirrors.md).
 - For Python installs or publishing, read [references/pypi.md](references/pypi.md).
 - For npm or pnpm installs, publishing, or package tags (npm distribution tags such as `latest` or `beta`), read [references/npm.md](references/npm.md).
 - For Maven installs or deployments, read [references/maven.md](references/maven.md).
@@ -94,7 +94,7 @@ rvs --json art audit
 
 ## Plan limits
 
-When `rvs pip`, `uv`, `twine`, `python`, `npm`, `pnpm`, or `mvn` fails because the account has used its monthly read allowance or, when publishing, filled its storage, `rvs` may add one line on standard error with the reset date or how to free space and the billing link; the tool's exit status does not change. A command that `rvs` itself refuses prints a code such as `(ArtifactReadLimitExceeded)` or `(StorageQuotaExceeded)`. Report the limit and that line, and stop. Do not retry in a loop or move the install or publish to another repository, mirror, account, or registry to get around it, and delete packages or clear a cache to free space only when the user asks. `rvs art usage` shows the account's reads, storage, and reset date, and only reads.
+When `rvs pip`, `uv`, `twine`, `python`, `npm`, `pnpm`, or `mvn` fails because the account has used its monthly read allowance or, when publishing, filled its storage, `rvs` may add one line on standard error with the reset date or how to free space and the billing link; the tool's exit status does not change. A command that `rvs` itself refuses prints a code such as `(ArtifactReadLimitExceeded)` or `(StorageQuotaExceeded)`. Report the limit and that line, and stop. Do not retry in a loop or move the install or publish to another repository, mirror, account, or registry to get around it, and delete packages or clear a mirror to free space only when the user asks. `rvs art usage` shows the account's reads, storage, and reset date, and only reads.
 
 ## When the Ravenstash hook denied or rerouted a command
 
