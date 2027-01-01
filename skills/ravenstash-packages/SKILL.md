@@ -5,7 +5,7 @@ license: MIT
 metadata:
   author: Ravenstash
   version: "0.17.0"
-  ravenstash-rvs-compatibility: "0.24.x"
+  ravenstash-rvs-compatibility: "0.25.x"
 ---
 
 # Ravenstash Packages
