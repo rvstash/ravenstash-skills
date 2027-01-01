@@ -115,7 +115,7 @@ The selection is kept separately for each format: pypi, npm, maven, and oci.
 - `rvs art select TARGET` selects the target for every format it has. `--format`, repeated or comma-separated, selects it only for the named formats, each of which must be enabled on the target. There is no `all` keyword.
 - Formats the target lacks, or that were not named, keep their current selection: selecting `mirror:npmjs` leaves the PyPI selection unchanged.
 - The formats are recorded when selecting. After a repository gains a format, it must be selected again to be used for that format.
-- `rvs art select mirror:SOURCE` selects a mirror for its one format, and `rvs art mirror create --select` selects the mirror it adds. Use `rvs art select` for every selection; `rvs art mirror select` is deprecated.
+- `rvs art select mirror:SOURCE` selects a mirror for its one format, and `rvs art mirror create --select` selects the mirror it adds. Use `rvs art select` for every selection.
 - `rvs art clear` clears every format; `rvs art clear --format FORMAT` clears only the named formats.
 - Running a wrapper never changes a selection.
 
@@ -160,4 +160,4 @@ Agent rules for the default mirror:
 
 The first command of an `rvs` 0.18 release upgrades local credential storage once and records it in `~/.rvs/credential-storage-version`. Each profile keeps its store. Releases before 0.18 cannot use a session in the file store; do not move sessions or delete profiles to prepare a downgrade unless the user asks.
 
-The first command of an `rvs` 0.17 release upgrades `~/.rvs/config.toml` to schema 2 and keeps the original as `config.toml.schema-1.bak`. A repository selected without a format before the upgrade stays selected for every format until it is selected again. Earlier releases refuse the upgraded file. Do not edit the configuration or restore the backup unless the user asks to return to an earlier release.
+A release of `rvs` can upgrade `~/.rvs/config.toml` with its first command. It keeps every selection, and the original as `config.toml.schema-N.bak`. Earlier releases refuse the upgraded file. Do not edit the configuration or restore the backup unless the user asks to return to an earlier release.
